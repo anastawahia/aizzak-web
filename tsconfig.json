@@ -1,0 +1,19 @@
+{
+  "comment": "Phase 4 contract typecheck. We are a JS/JSX app — this config does NOT typecheck React components; it ONLY type-checks the generated OpenAPI schema (src/api/schema.d.ts) and the hand-written typed API layer (src/api/**/*.ts) against it. `npm run typecheck` runs `tsc --noEmit` over these, so any drift between the backend's openapi.json and a frontend call site fails the build.",
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowJs": true,
+    "checkJs": false,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true
+  },
+  "include": ["src/api/**/*.ts", "src/api/**/*.d.ts", "src/features/rag/api/**/*.ts"]
+}

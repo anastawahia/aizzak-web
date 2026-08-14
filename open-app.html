@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Assistant - Launcher</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --surface-color: #1e293b;
+      --primary-color: #3b82f6;
+      --primary-hover: #2563eb;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --border-color: rgba(255, 255, 255, 0.1);
+      --success-color: #10b981;
+      --danger-color: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-image:
+        radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.12), transparent 30%),
+        radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.12), transparent 30%);
+    }
+
+    .card {
+      background: rgba(30, 41, 59, 0.8);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+      border-radius: 24px;
+      padding: 48px 40px;
+      width: 420px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo {
+      width: 72px;
+      height: 72px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border-radius: 20px;
+      margin: 0 auto 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+      font-size: 32px;
+    }
+
+    h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #f8fafc, #94a3b8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      margin-bottom: 36px;
+    }
+
+    .status-box {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: right;
+    }
+
+    .status-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-secondary);
+      flex-shrink: 0;
+      animation: pulse 2s infinite;
+    }
+
+    .status-dot.online { background: var(--success-color); }
+    .status-dot.offline { background: var(--danger-color); animation: none; }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .status-text { font-size: 0.875rem; color: var(--text-secondary); flex: 1; }
+    .status-text strong { color: var(--text-primary); display: block; margin-bottom: 2px; }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      margin-bottom: 12px;
+      text-decoration: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: white;
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.4);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 25px rgba(59, 130, 246, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-primary);
+      border: 1px solid var(--border-color);
+    }
+
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.1); }
+
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border-color);
+      margin: 20px 0;
+    }
+
+    .instructions {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: right;
+    }
+
+    .instructions p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .instructions ol {
+      padding-right: 18px;
+      list-style: decimal;
+    }
+
+    .instructions li {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+
+    code {
+      background: rgba(59, 130, 246, 0.15);
+      color: #93c5fd;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-family: monospace;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .url-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: #93c5fd;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      margin-bottom: 24px;
+      direction: ltr;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">🤖</div>
+    <h1>AI Assistant</h1>
+    <p class="subtitle">مساعدك الذكي المدعوم بالذكاء الاصطناعي</p>
+
+    <div class="url-badge">
+      <span>●</span>
+      <span>localhost:5173</span>
+    </div>
+
+    <div class="status-box">
+      <div class="status-dot" id="statusDot"></div>
+      <div class="status-text">
+        <strong id="statusTitle">جاري التحقق...</strong>
+        <span id="statusMsg">يتم الاتصال بالخادم</span>
+      </div>
+    </div>
+
+    <a href="http://localhost:5173" target="_blank" class="btn btn-primary" id="openBtn">
+      <span>🚀</span>
+      <span>فتح التطبيق</span>
+    </a>
+
+    <button class="btn btn-secondary" onclick="checkServer()">
+      <span>🔄</span>
+      <span>إعادة التحقق</span>
+    </button>
+
+    <hr class="divider" />
+
+    <div class="instructions">
+      <p>⚙️ كيفية تشغيل الخادم:</p>
+      <ol>
+        <li>افتح Terminal في مجلد المشروع</li>
+        <li>نفّذ الأمر: <code>npm run dev</code></li>
+        <li>انتظر حتى يظهر الرابط <code>localhost:5173</code></li>
+        <li>اضغط "فتح التطبيق" أعلاه</li>
+      </ol>
+    </div>
+  </div>
+
+  <script>
+    const APP_URL = 'http://localhost:5173';
+
+    async function checkServer() {
+      const dot = document.getElementById('statusDot');
+      const title = document.getElementById('statusTitle');
+      const msg = document.getElementById('statusMsg');
+
+      dot.className = 'status-dot';
+      title.textContent = 'جاري التحقق...';
+      msg.textContent = 'يتم الاتصال بالخادم';
+
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 3000);
+        await fetch(APP_URL, { mode: 'no-cors', signal: controller.signal });
+        clearTimeout(timeout);
+
+        dot.className = 'status-dot online';
+        title.textContent = 'الخادم يعمل ✓';
+        msg.textContent = 'التطبيق جاهز للاستخدام';
+      } catch {
+        dot.className = 'status-dot offline';
+        title.textContent = 'الخادم غير متاح';
+        msg.textContent = 'شغّل الخادم باستخدام npm run dev';
+      }
+    }
+
+    checkServer();
+    setInterval(checkServer, 10000);
+  </script>
+</body>
+</html>

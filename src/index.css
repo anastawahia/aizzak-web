@@ -1,0 +1,3187 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap');
+
+/* ── Dark theme (default) ── */
+:root, [data-theme="dark"] {
+  --bg-color: #0f172a;
+  --bg-color-glass: rgba(15, 23, 42, 0.7);
+  --surface-color: #1e293b;
+  --surface-color-glass: rgba(30, 41, 59, 0.7);
+  --primary-color: #3b82f6;
+  --primary-hover: #2563eb;
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --border-color: rgba(255, 255, 255, 0.1);
+  --danger-color: #ef4444;
+  --success-color: #10b981;
+  --input-bg: rgba(0, 0, 0, 0.2);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.5);
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Light theme ── */
+[data-theme="light"] {
+  --bg-color: #f1f5f9;
+  --bg-color-glass: rgba(241, 245, 249, 0.8);
+  --surface-color: #ffffff;
+  --surface-color-glass: rgba(255, 255, 255, 0.85);
+  --primary-color: #3b82f6;
+  --primary-hover: #2563eb;
+  --text-primary: #0f172a;
+  --text-secondary: #64748b;
+  --border-color: rgba(0, 0, 0, 0.1);
+  --danger-color: #ef4444;
+  --success-color: #10b981;
+  --input-bg: rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -2px rgba(0, 0, 0, 0.04);
+  --shadow-glow: 0 0 20px rgba(59, 130, 246, 0.3);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* Always reserve the scrollbar gutter on the viewport so centered content (the
+   page headers) lands in the same horizontal spot whether or not the page
+   scrolls. Goes on html: body's overflow-x:hidden propagates scrolling here. */
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  font-family: 'Outfit', sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  min-height: 100vh;
+  min-height: 100dvh; /* match the visible viewport on mobile (excludes the URL bar) */
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  transition: background-color 0.3s, color 0.3s;
+  background-image: radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.1), transparent 25%),
+                    radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.1), transparent 25%);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh; /* match the visible viewport on mobile (excludes the URL bar) */
+  width: 100%;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+a {
+  color: var(--primary-color);
+  text-decoration: none;
+  transition: var(--transition);
+}
+
+a:hover {
+  color: var(--primary-hover);
+}
+
+/* Glassmorphism utilities */
+.glass-panel {
+  background: var(--surface-color-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-lg);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  outline: none;
+  gap: 0.5rem;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background-color: var(--primary-color);
+  color: white;
+  box-shadow: var(--shadow-md);
+}
+
+.btn-primary:hover {
+  background-color: var(--primary-hover);
+  box-shadow: var(--shadow-glow);
+}
+
+.btn-secondary {
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Inputs */
+.input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.input-label {
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.input-field {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background-color: var(--input-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-family: inherit;
+  transition: var(--transition);
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-out forwards;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+/* Spinner animation (used by RAG data agent loaders) */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+/* Workspace home */
+.workspace-page {
+  width: min(100%, 1440px);
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0 auto;
+  padding: 0.5rem 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.workspace-main {
+  width: min(100%, 1180px);
+  margin: 0 auto;
+  padding: clamp(3rem, 7vw, 6rem) 0 4rem;
+  flex: 1;
+}
+
+.workspace-hero {
+  max-width: 760px;
+  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+}
+
+.workspace-eyebrow {
+  width: fit-content;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 1.15rem;
+  padding: 0.45rem 0.8rem;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.1);
+  border: 1px solid rgba(59, 130, 246, 0.22);
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.workspace-hero h2 {
+  max-width: 720px;
+  margin-bottom: 1rem;
+  font-size: clamp(2.15rem, 5vw, 4.2rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+}
+
+[dir="rtl"] .workspace-hero h2 {
+  letter-spacing: 0;
+}
+
+.workspace-hero p {
+  max-width: 650px;
+  color: var(--text-secondary);
+  font-size: clamp(1rem, 2vw, 1.15rem);
+  line-height: 1.75;
+}
+
+.workspace-agent-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.workspace-agent-card {
+  --agent-color: var(--primary-color);
+  grid-column: span 2;
+  min-height: 330px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.workspace-agent-card:nth-child(4) {
+  grid-column: 2 / span 2;
+}
+
+.workspace-agent-card::before {
+  content: '';
+  height: 3px;
+  position: absolute;
+  inset: 0 0 auto;
+  background: linear-gradient(90deg, transparent, var(--agent-color), transparent);
+  opacity: 0.9;
+}
+
+.workspace-agent-card::after {
+  content: '';
+  width: 170px;
+  height: 170px;
+  position: absolute;
+  inset: -85px -70px auto auto;
+  border-radius: 50%;
+  background: var(--agent-color);
+  filter: blur(80px);
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+.workspace-agent-card.is-available:hover {
+  transform: translateY(-5px);
+  border-color: color-mix(in srgb, var(--agent-color) 48%, transparent);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.18);
+}
+
+.workspace-agent-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.workspace-agent-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  color: var(--agent-color);
+  background: color-mix(in srgb, var(--agent-color) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--agent-color) 24%, transparent);
+  border-radius: 15px;
+}
+
+.workspace-agent-status {
+  padding: 0.32rem 0.62rem;
+  color: var(--text-secondary);
+  background: rgba(148, 163, 184, 0.09);
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.workspace-agent-status.is-ready {
+  color: #34d399;
+  background: rgba(52, 211, 153, 0.08);
+  border-color: rgba(52, 211, 153, 0.22);
+}
+
+.workspace-agent-copy h3 {
+  margin-bottom: 0.65rem;
+  font-size: 1.25rem;
+}
+
+.workspace-agent-copy p {
+  color: var(--text-secondary);
+  font-size: 0.93rem;
+  line-height: 1.65;
+}
+
+.workspace-agent-capabilities {
+  margin: 1rem 0 1.35rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.workspace-agent-capabilities span {
+  padding: 0.28rem 0.55rem;
+  color: var(--text-secondary);
+  background: rgba(148, 163, 184, 0.07);
+  border-radius: 6px;
+  font-size: 0.7rem;
+  text-transform: capitalize;
+}
+
+.workspace-agent-action {
+  width: 100%;
+  margin-top: auto;
+  padding: 0.7rem 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--agent-color);
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.workspace-agent-action.is-disabled {
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+.workspace-state {
+  min-height: 250px;
+  padding: 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  color: var(--text-secondary);
+  text-align: center;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius-lg);
+}
+
+.workspace-error p {
+  max-width: 520px;
+}
+
+[data-theme="light"] .workspace-eyebrow {
+  color: #2563eb;
+}
+
+@media (max-width: 900px) {
+  .workspace-agent-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace-agent-card,
+  .workspace-agent-card:nth-child(4) {
+    grid-column: auto;
+  }
+
+  .workspace-agent-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  .workspace-page {
+    padding-inline: 1rem;
+  }
+
+  .workspace-main {
+    padding-top: 2.5rem;
+  }
+
+  .workspace-agent-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .workspace-agent-card,
+  .workspace-agent-card:last-child:nth-child(odd) {
+    grid-column: auto;
+    min-height: 300px;
+  }
+}
+
+/* Markdown rendering (shared by RAG data agent + chat) */
+.markdown-body h1, .markdown-body h2, .markdown-body h3 { margin: 0.6rem 0 0.4rem; line-height: 1.3; }
+.markdown-body h1 { font-size: 1.3rem; }
+.markdown-body h2 { font-size: 1.15rem; }
+.markdown-body h3 { font-size: 1rem; }
+.markdown-body p { margin: 0.4rem 0; }
+.markdown-body ul, .markdown-body ol { margin: 0.4rem 0; padding-inline-start: 1.5rem; }
+.markdown-body li { margin: 0.2rem 0; }
+.markdown-body blockquote { margin: 0.5rem 0; padding-inline-start: 0.75rem; border-inline-start: 3px solid rgba(255,255,255,0.2); color: var(--text-secondary); }
+.markdown-body table { border-collapse: collapse; margin: 0.5rem 0; width: 100%; }
+.markdown-body th, .markdown-body td { border: 1px solid rgba(255,255,255,0.15); padding: 0.35rem 0.6rem; text-align: start; }
+.markdown-body th { background: rgba(59,130,246,0.1); font-weight: 600; }
+.markdown-body a { color: var(--primary-color); text-decoration: underline; }
+.markdown-body strong { font-weight: 700; }
+.markdown-body em { font-style: italic; }
+.markdown-body code { background: rgba(0,0,0,0.3); padding: 0.15rem 0.4rem; border-radius: 0.3rem; font-size: 0.88em; font-family: monospace; }
+.markdown-body pre { background: rgba(0,0,0,0.3); padding: 0.6rem 0.8rem; border-radius: 0.6rem; overflow-x: auto; margin: 0.5rem 0; }
+.markdown-body pre code { background: none; padding: 0; }
+.markdown-body hr { border: none; border-top: 1px solid var(--border-color); margin: 0.75rem 0; }
+.markdown-body > :first-child { margin-top: 0; }
+.markdown-body > :last-child { margin-bottom: 0; }
+
+/* RAG workspace */
+.rag-shell,
+.rag-summary-page {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rag-shell {
+  /* Match the dashboard's content width so all pages line up at the same size. */
+  max-width: 1440px;
+  margin: 0 auto;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  /* Top/side padding matches the dashboard so the header lands in the same spot. */
+  padding: 0.5rem 1.5rem 0.6rem;
+  gap: 0.5rem;
+}
+
+/* Conversations landing page: scroll as a normal page (header moves with the
+   content, like the dashboard) instead of a fixed full-height shell. */
+.rag-shell.rag-shell-scroll {
+  height: auto;
+  min-height: 100dvh;
+  overflow: visible;
+}
+
+.rag-shell-scroll .rag-landing {
+  flex: 0 0 auto;
+  overflow: visible;
+  min-height: 0;
+}
+
+.rag-header,
+.rag-summary-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.12), rgba(16, 185, 129, 0.08)), var(--surface-color-glass);
+  box-shadow: var(--shadow-lg);
+  backdrop-filter: blur(14px);
+}
+
+/* Roomy top bar shared by the dashboard and RAG pages (consistent size). */
+.rag-header {
+  padding: 1rem 1rem;
+  gap: 1.5rem;
+  flex-shrink: 0;
+  /* Positioning context for the absolutely-centered conversation title. */
+  position: relative;
+  z-index: 100;
+}
+
+.rag-header .rag-brand { gap: 1rem; }
+.rag-header .rag-brand-logo { width: 56px; height: 56px; }
+.rag-header .rag-brand-text h1 { font-size: 1.6rem; }
+.rag-header .rag-brand-text p { font-size: 0.95rem; }
+.rag-header .rag-header-end { gap: 0.85rem; }
+.rag-header .rag-header-icon-btn { padding: 0.5rem; }
+.rag-header .rag-user-avatar { width: 46px; height: 46px; }
+.rag-header .rag-token-counter { font-size: 0.95rem; padding: 0.45rem 0.9rem; }
+
+/* Brand block: AIZZAK logo (doubles as Back) + welcome text */
+.rag-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.rag-brand-logo-btn {
+  position: relative;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.rag-brand-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: var(--shadow-glow);
+  transition: opacity 0.15s;
+}
+
+/* Back arrow sits on the logo as an always-visible "back" affordance; a soft
+   drop-shadow keeps it legible over any logo colors (no covering disc), and it
+   grows + brightens on hover. */
+.rag-brand-back {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: #fff;
+  opacity: 1;
+  z-index: 1;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.75));
+  transition: transform 0.15s, filter 0.15s;
+}
+
+.rag-brand-logo-btn:hover .rag-brand-back {
+  transform: scale(1.45);
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.9));
+}
+
+.rag-brand-logo-btn:hover .rag-brand-logo { opacity: 0.4; }
+
+.rag-brand-text {
+  min-width: 0;
+}
+
+.rag-brand-text h1 {
+  margin: 0;
+  font-size: 1.1rem;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rag-brand-text p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rag-header-end {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.rag-user-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: var(--shadow-md);
+  flex-shrink: 0;
+}
+
+.rag-user-avatar-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-color);
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Centered active-conversation name in the header */
+.rag-conv-title {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1rem;
+  font-weight: 600;
+  max-width: 32%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.rag-conv-title svg { flex-shrink: 0; color: var(--primary-color); }
+
+/* Header token counter */
+.rag-token-counter {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--success-color);
+  background: rgba(16, 185, 129, 0.1);
+  padding: 0.3rem 0.7rem;
+  border-radius: 2rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+/* Header gear / bell icon buttons */
+.rag-header-icon-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.35rem;
+  border-radius: 50%;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.2s, background 0.2s;
+}
+
+.rag-header-icon-btn:hover { color: var(--primary-color); background: rgba(127, 127, 127, 0.12); }
+.rag-header-icon-btn.active { color: var(--primary-color); }
+
+/* Notifications dropdown */
+.rag-notif-panel {
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  inset-inline-end: 0;
+  width: 280px;
+  padding: 0;
+  border-radius: var(--radius-lg);
+  z-index: 122;
+  /* Solid surface (white in the light theme) — no see-through glass. */
+  background: var(--surface-color);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  /* Crisp edge: a 1px border + a soft inner top highlight, then a layered
+     drop shadow so the panel reads as a clean floating card. */
+  border: 1px solid var(--border-color);
+  overflow: hidden;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 18px 40px -12px rgba(2, 6, 23, 0.28),
+    0 6px 14px -6px rgba(2, 6, 23, 0.16);
+}
+
+.rag-notif-head {
+  padding: 0.75rem 0.9rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+  border-bottom: 1px solid var(--border-color);
+  /* Subtle brand-tinted strip flush to the rounded top edge. */
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.10), rgba(16, 185, 129, 0.06));
+}
+
+.rag-notif-empty {
+  padding: 1.75rem 0.9rem;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.rag-notif-empty p { margin: 0; }
+
+/* Per-message footer: tokens + time */
+.rag-msg-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.4rem;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+}
+
+.rag-msg-time { margin-inline-start: auto; }
+
+/* ── Conversations landing page (/rag) ── */
+.rag-landing {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  /* Extra bottom padding so the last card (and its hover glow) is fully reachable. */
+  padding: 0.5rem 0.5rem 1.5rem;
+}
+
+.rag-landing-panel {
+  width: 100%;
+  max-width: 960px;
+  padding: 1.75rem;
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+/* "Ask Your Data" title at the top of the conversations list. */
+.rag-landing-title {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.rag-landing-title-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  color: var(--primary-color);
+  background: linear-gradient(135deg, rgba(59, 130, 246, 0.18), rgba(16, 185, 129, 0.12));
+  border: 1px solid var(--border-color);
+}
+
+.rag-landing-title h2 {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+}
+
+/* Let the card list grow with its content so the page (rag-landing) is the only
+   scroll container — avoids the nested-scroll trap that hid the last card.
+   The compound selector outranks the base .rag-scroll-list rule (which sets
+   overflow-y:auto + overscroll-behavior:contain and otherwise swallows the
+   wheel when the cursor is over the cards). */
+.rag-scroll-list.rag-landing-scroll {
+  flex: none;
+  max-height: none;
+  overflow: visible;
+  overscroll-behavior: auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 2px;
+}
+
+/* Conversation cards on the landing page (avatar + name + chips + kebab) */
+.rag-conv-card {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.9rem 1rem;
+  background: var(--surface-color-glass, rgba(255, 255, 255, 0.04));
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+  /* The colored glow/lift on hover is applied inline per model accent. */
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.rag-conv-card.renaming { cursor: default; }
+
+.rag-conv-card-avatar {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--primary-rgb, 99, 102, 241), 0.14);
+  color: var(--primary-color);
+}
+
+.rag-conv-card-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.rag-conv-card-name {
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rag-conv-card-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+/* Rounded info chip (file count / model) */
+.rag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  background: rgba(127, 127, 127, 0.12);
+  padding: 0.22rem 0.6rem;
+  border-radius: 999px;
+}
+
+.rag-chip svg { color: var(--primary-color); flex-shrink: 0; }
+
+/* Empty state: short explanation of the agent */
+.rag-landing-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.6rem;
+  padding: 1.5rem 1rem 0.5rem;
+}
+
+.rag-landing-empty-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--primary-rgb, 99, 102, 241), 0.12);
+  color: var(--primary-color);
+}
+
+.rag-landing-empty h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.rag-landing-empty p {
+  margin: 0;
+  max-width: 460px;
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.rag-landing-empty .btn { margin-top: 0.5rem; }
+
+.rag-title-block,
+.rag-summary-header > div {
+  min-width: 0;
+  text-align: end;
+}
+
+.rag-title-block span,
+.rag-summary-header span,
+.rag-summary-toolbar span,
+.rag-result-header span,
+.rag-summary-sidebar-title span {
+  display: block;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.rag-title-block h2,
+.rag-summary-header h1,
+.rag-summary-toolbar h2,
+.rag-result-header h3,
+.rag-summary-sidebar-title h2 {
+  margin: 0.2rem 0 0;
+}
+
+.rag-title-block h2 {
+  max-width: 34rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.25rem;
+}
+
+.rag-workspace {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  flex: 1;
+  min-height: 0;
+}
+
+.rag-workspace > .glass-panel {
+  border-radius: var(--radius-lg);
+  min-height: 0;
+}
+
+.rag-workspace > .glass-panel:nth-child(2),
+.rag-workspace > .glass-panel:nth-child(3) {
+  box-shadow: 0 18px 45px rgba(2, 6, 23, 0.18);
+}
+
+.rag-side-panel {
+  width: 261px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  flex-shrink: 0;
+  min-height: 0;
+}
+
+/* ── RAG data-agent page internals (extracted from inline styles) ── */
+.rag-panel-divider {
+  border-top: 1px solid var(--border-color);
+  margin: 0.1rem 0;
+}
+
+.rag-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+  font-size: 1rem;
+}
+
+.rag-panel-count {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.rag-conv-listhead {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.rag-conv-listhead .rag-panel-count {
+  margin-inline-start: auto;
+}
+
+.rag-files-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rag-scroll-list {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  min-height: 60px;
+}
+
+.rag-conv-scroll { gap: 0.35rem; }
+.rag-files-scroll { gap: 0.4rem; margin-top: 0.25rem; }
+
+.rag-empty-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.rag-files-scroll .rag-empty-hint { font-size: 0.82rem; }
+
+/* New-conversation create form */
+.rag-create-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.rag-label-sm { font-size: 0.8rem; }
+.rag-create-input { font-size: 0.85rem; }
+
+.rag-model-label {
+  font-size: 0.8rem;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.rag-btn-row { display: flex; gap: 0.5rem; }
+.rag-btn-row > .btn { flex: 1; }
+
+/* Icon + text button, centered (New conversation / Upload / Re-index / Send) */
+.rag-btn-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+/* Conversation rows */
+.rag-conv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.rag-conv-row.active {
+  background: rgba(var(--primary-rgb, 99, 102, 241), 0.18);
+}
+
+.rag-conv-row-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Inline rename forms (conversation + file) */
+.rag-rename-form {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.rag-rename-input {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.82rem;
+  padding: 0.25rem 0.4rem;
+}
+
+.rag-icon-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+}
+
+.rag-icon-btn.ok { color: #22c55e; }
+.rag-icon-btn.muted { color: var(--text-secondary); }
+
+/* Chat panel */
+.rag-chat-panel.empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.rag-chat-panel.active {
+  padding: 1.25rem;
+  flex: 1;
+  /* Bound the height so the inner .rag-chat-scroll can actually scroll — required
+     when the panel is a flex-column child of .rag-shell (the agent chat). */
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.rag-chat-scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-height: 0;
+}
+
+.rag-chat-empty {
+  margin: auto;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.rag-msg-row {
+  display: flex;
+  /* Stacked layout: avatar on top, bubble, then actions underneath. Nothing
+     sits beside the bubble anymore, so bubbles stay wide (small side margins). */
+  flex-direction: column;
+  gap: 0.3rem;
+  align-items: flex-start;
+}
+
+/* User messages hug the end (right in LTR): avatar + bubble + actions align there. */
+.rag-msg-row.user { align-items: flex-end; }
+
+.rag-msg-bubble {
+  /* Wide bubbles that fill the available row width for long answers. */
+  max-width: 100%;
+  padding: 0.7rem 1rem;
+  border-radius: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  /* Assistant: a clearly visible elevated card, distinct from the user bubble. */
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow-md);
+}
+
+/* Assistant bubbles grow to fill the row width; user bubbles hug their content. */
+/* Assistant bubble fills the row width now that the avatar/actions are stacked. */
+.rag-msg-row:not(.user) .rag-msg-bubble { width: 100%; }
+
+.rag-msg-bubble.user {
+  /* User: distinct blue tint. */
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.30);
+  box-shadow: none;
+}
+
+.rag-msg-error { color: #ef4444; }
+.rag-msg-text { white-space: pre-wrap; }
+
+/* Per-message delete: revealed on row hover via CSS (no JS hover state needed) */
+.rag-msg-delete {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.3rem;
+  border-radius: 0.4rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  visibility: hidden;
+  transition: color 0.2s;
+}
+
+.rag-msg-row:hover .rag-msg-delete { visibility: visible; }
+.rag-msg-delete:hover { color: #ef4444; }
+
+/* Per-message copy/delete actions (shared ChatMessage), revealed on row hover. */
+.rag-msg-actions {
+  display: flex;
+  /* Below the bubble now: lay the copy/delete buttons out in a row, aligned to
+     the message's side (start for assistant, end for user via the row). */
+  flex-direction: row;
+  gap: 0.2rem;
+  visibility: hidden;
+}
+
+.rag-msg-row:hover .rag-msg-actions { visibility: visible; }
+
+.rag-msg-action-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 0.3rem;
+  border-radius: 0.4rem;
+  color: var(--text-secondary);
+  display: flex;
+  align-items: center;
+  transition: color 0.2s;
+}
+
+.rag-msg-action-btn:hover { color: var(--primary-color); }
+.rag-msg-action-btn.danger:hover { color: #ef4444; }
+
+.rag-thinking {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+  color: var(--text-secondary);
+}
+
+.rag-input-row { display: flex; gap: 0.5rem; }
+
+.rag-input-box {
+  flex: 1;
+  resize: none;
+  max-height: 160px;
+  padding: 0.7rem 1.1rem;
+  /* Rounded "pill" field (chosen over RAG's square box) — stays tidy as it grows. */
+  border-radius: 1.5rem;
+  /* Theme-aware fill + border so the field shape is visible at rest (not only on focus). */
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  color: inherit;
+  font-family: inherit;
+  font-size: 0.92rem;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.rag-input-box:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+}
+
+/* Re-index progress bar */
+.rag-reindex-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  background: rgba(var(--primary-rgb, 99, 102, 241), 0.08);
+  border: 1px solid rgba(var(--primary-rgb, 99, 102, 241), 0.25);
+}
+
+.rag-reindex-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.rag-reindex-stage {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.rag-reindex-pct {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.rag-reindex-cancel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+  background: rgba(239, 68, 68, 0.1);
+  color: #ef4444;
+  font-size: 0.72rem;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.rag-reindex-cancel:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.2);
+}
+
+.rag-reindex-cancel:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.rag-reindex-track {
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+}
+
+.rag-reindex-fill {
+  height: 100%;
+  background: var(--primary-color);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.rag-reindex-file {
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* File rows */
+.rag-file-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.5rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+/* A pinned file is part of this conversation's retrieval scope — marked on
+   the row itself so the scope is legible at a glance, not only by reading
+   every toggle icon. */
+.rag-file-row.pinned {
+  background: rgba(99, 102, 241, 0.12);
+  box-shadow: inset 2px 0 0 var(--primary-color);
+}
+
+.rag-file-rename-form {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.35rem 0.45rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.rag-file-name {
+  font-size: 0.8rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+
+.rag-file-badge {
+  font-size: 0.68rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.rag-file-badge.indexed { background: rgba(34, 197, 94, 0.18); color: #22c55e; }
+.rag-file-badge.pending { background: rgba(234, 179, 8, 0.18); color: #eab308; }
+
+/* AIZZAK migration: unavailable actions stay visible but never mimic success. */
+.rag-backend-pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: #b7791f;
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+.rag-backend-pending code { font-size: 0.67rem; color: inherit; }
+.rag-backend-pending.compact span { display: none; }
+/* BE-RAG-002 — the routed model, as a caption rather than a control: the
+   server picks from configuration, so there is nothing here to click. */
+.rag-model-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-wrap: wrap;
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  line-height: 1.2;
+}
+.rag-model-notice code { font-size: 0.7rem; color: var(--text-primary); }
+.rag-model-notice-provider { opacity: 0.7; }
+.rag-model-notice.unavailable { color: #b7791f; }
+/* BE-RAG-003 — the per-conversation route picker. */
+.rag-model-picker { display: grid; gap: 0.3rem; margin-top: 0.55rem; }
+.rag-model-picker .input-label { display: inline-flex; align-items: center; gap: 0.3rem; }
+.rag-model-select { padding: 0.4rem 0.55rem; font-size: 0.8rem; }
+.rag-card-actions { display: flex; align-items: center; gap: 0.35rem; }
+.rag-scope-note { margin: 0; color: var(--text-secondary); font-size: 0.78rem; line-height: 1.45; }
+.rag-inline-error { margin: 0.5rem 0; color: #ef4444; font-size: 0.8rem; }
+.rag-disabled-action { justify-content: space-between; opacity: 0.72; }
+.rag-files-panel-static, .rag-conv-panel-static { position: static; transform: none; }
+.rag-feature-shell { min-height: 100vh; }
+.rag-feature-workspace { flex: 1; min-height: 0; }
+
+.rag-summary-panel {
+  display: grid;
+  gap: 0.55rem;
+  margin-top: 0.85rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border-color);
+}
+.rag-summary-head, .rag-summary-controls, .rag-summary-pending-list {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+.rag-summary-head { justify-content: space-between; }
+.rag-summary-head h4 { display: inline-flex; align-items: center; gap: 0.4rem; margin: 0; font-size: 0.85rem; }
+.rag-summary-controls .btn { flex: 1 1 8rem; justify-content: center; font-size: 0.75rem; }
+
+.rag-file-summary-btn.has { color: var(--primary-color); }
+
+/* Global error banner */
+.rag-error-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0 1rem 0.5rem;
+  padding: 0.55rem 0.8rem;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.12);
+  border: 1px solid rgba(239, 68, 68, 0.35);
+  color: #ef4444;
+  font-size: 0.85rem;
+}
+
+.rag-error-banner > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rag-error-banner > button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  display: flex;
+  padding: 0.1rem;
+}
+
+/* Full-screen click-catcher behind the fixed kebab menus */
+.rag-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+}
+
+/* Footer: privacy / contact links (mirrors the dashboard) */
+.rag-footer {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border-color);
+}
+
+.rag-footer > span {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+}
+
+.rag-footer-links {
+  display: flex;
+  gap: 1.1rem;
+  flex-wrap: wrap;
+}
+
+.rag-footer-links a {
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.rag-footer-links a:hover {
+  color: var(--primary-color);
+}
+
+.rag-chat-panel {
+  min-width: 320px;
+}
+
+/* Agent ("normal") chat only: slim the conversation column to 60% of the
+   container (i.e. 40% narrower than full width) and center it. RAG keeps its
+   full multi-column width. Desktop-only (≥981px) so it never fights the
+   ≤980px rule that forces the chat panel to full width on phones/tablets. */
+@media (min-width: 981px) {
+  .rag-chat-panel.rag-chat-panel-narrow {
+    width: 60%;
+    align-self: center;
+  }
+}
+
+/* Mobile-only controls: hidden on desktop */
+.rag-menu-btn,
+.rag-files-btn,
+.rag-sidebar-close,
+.rag-sidebar-backdrop {
+  display: none;
+}
+
+.btn {
+  min-height: 42px;
+}
+
+.btn.danger-soft,
+.danger-soft {
+  color: var(--danger-color);
+  border-color: rgba(239, 68, 68, 0.32);
+}
+
+.btn.danger-soft:hover,
+.danger-soft:hover {
+  background: rgba(239, 68, 68, 0.09);
+}
+
+/* RAG summary page */
+.rag-summary-page {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+.rag-summary-layout {
+  display: grid;
+  grid-template-columns: 320px minmax(0, 1fr);
+  gap: 1rem;
+  min-height: 0;
+  flex: 1;
+}
+
+.rag-summary-sidebar,
+.rag-summary-main {
+  padding: 1rem;
+  min-height: 0;
+}
+
+.rag-summary-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.rag-summary-sidebar-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rag-search {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-height: 42px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--input-bg);
+  color: var(--text-secondary);
+}
+
+.rag-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+}
+
+.rag-file-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  overflow-y: auto;
+  padding-inline-end: 0.15rem;
+}
+
+.rag-file-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 58px;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.035);
+  cursor: pointer;
+  font: inherit;
+  text-align: start;
+  transition: var(--transition);
+}
+
+[data-theme="light"] .rag-file-card {
+  background: rgba(15, 23, 42, 0.025);
+}
+
+.rag-file-card:hover:not(:disabled),
+.rag-file-card.active {
+  border-color: rgba(59, 130, 246, 0.5);
+  background: rgba(59, 130, 246, 0.13);
+}
+
+.rag-file-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.62;
+}
+
+.rag-file-card span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.9rem;
+}
+
+.rag-file-card small {
+  padding: 0.14rem 0.45rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.rag-file-card small.ok {
+  color: var(--success-color);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+.rag-file-card small.pending {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.rag-file-check {
+  position: absolute;
+  inset-block-start: 0.45rem;
+  inset-inline-end: 0.45rem;
+  color: var(--success-color);
+}
+
+.rag-summary-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.rag-summary-toolbar,
+.rag-result-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.rag-summary-selects,
+.rag-summary-actions,
+.rag-export {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.rag-summary-selects label,
+.rag-export select {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 42px;
+  padding: 0 0.65rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: var(--input-bg);
+  color: var(--text-secondary);
+}
+
+.rag-summary-selects select,
+.rag-export select {
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+
+.rag-summary-selects select option,
+.rag-export select option {
+  background: var(--surface-color);
+  color: var(--text-primary);
+}
+
+.rag-lang-select span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.rag-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.8rem;
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: var(--radius-md);
+  background: rgba(59, 130, 246, 0.08);
+}
+
+.rag-progress > div:first-child {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.rag-progress-track {
+  height: 9px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.rag-progress-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--primary-color), var(--success-color));
+  transition: width 0.35s ease;
+}
+
+.rag-status {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgba(16, 185, 129, 0.24);
+  border-radius: var(--radius-md);
+  color: var(--success-color);
+  background: rgba(16, 185, 129, 0.08);
+  font-size: 0.9rem;
+}
+
+.rag-status.error {
+  border-color: rgba(239, 68, 68, 0.28);
+  color: var(--danger-color);
+  background: rgba(239, 68, 68, 0.08);
+}
+
+.rag-result-shell {
+  flex: 1;
+  min-height: 360px;
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  background: rgba(255, 255, 255, 0.035);
+  overflow: hidden;
+}
+
+[data-theme="light"] .rag-result-shell {
+  background: rgba(15, 23, 42, 0.025);
+}
+
+.rag-result-body {
+  max-height: 62vh;
+  overflow-y: auto;
+  margin-top: 1rem;
+  padding: 0.25rem 0.25rem 0 0;
+  line-height: 1.75;
+}
+
+.rag-empty-result {
+  height: 100%;
+  min-height: 330px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.rag-empty-result h3 {
+  color: var(--text-primary);
+  font-size: 1.05rem;
+}
+
+.rag-muted {
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+/* Per-file "view summary" button in the RAG sidebar file list */
+.rag-file-summary-btn {
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.rag-file-summary-btn:hover:not(:disabled) {
+  background: rgba(var(--primary-rgb, 99, 102, 241), 0.16);
+  border-color: rgba(var(--primary-rgb, 99, 102, 241), 0.4);
+}
+
+.rag-file-summary-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.rag-file-summary-dot {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  box-shadow: 0 0 0 2px var(--surface-color);
+}
+
+/* Kebab dropdown for per-file actions (rename / delete) */
+.rag-file-menu {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  inset-inline-end: 0;
+  z-index: 50;
+  min-width: 180px;
+  display: flex;
+  flex-direction: column;
+  padding: 0.3rem;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.rag-file-menu button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-primary);
+  font-size: 0.85rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.rag-file-menu button:hover {
+  background: rgba(var(--primary-rgb, 99, 102, 241), 0.12);
+}
+
+.rag-file-menu button.danger {
+  color: var(--danger-color);
+}
+
+.rag-file-menu button.danger:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* Per-file summary modal */
+.rag-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(2, 6, 23, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+.rag-summary-modal {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 28px 70px rgba(2, 6, 23, 0.5);
+  overflow: hidden;
+}
+
+.rag-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.rag-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.rag-modal-title span {
+  font-size: 1.05rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rag-modal-x {
+  flex-shrink: 0;
+  padding: 0.4rem 0.6rem;
+  min-height: 36px;
+}
+
+.rag-modal-lang {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.rag-modal-lang span {
+  font-weight: 600;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.rag-modal-lang select {
+  padding: 0.4rem 0.65rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-color);
+  background: var(--input-bg);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.rag-modal-lang select option {
+  background: var(--surface-color);
+  color: var(--text-primary);
+}
+
+.rag-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-inline-end: 0.15rem;
+}
+
+.rag-sum-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.9rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.035);
+}
+
+[data-theme="light"] .rag-sum-section {
+  background: rgba(15, 23, 42, 0.025);
+}
+
+.rag-sum-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.rag-sum-section-head h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.rag-sum-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.rag-sum-badge.ok {
+  color: var(--success-color, #22c55e);
+  background: rgba(34, 197, 94, 0.16);
+}
+
+.rag-sum-badge.none {
+  color: var(--text-secondary);
+  background: rgba(148, 163, 184, 0.16);
+}
+
+.rag-sum-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.rag-sum-actions .btn {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.rag-sum-text {
+  max-height: 38vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.03);
+  line-height: 1.7;
+}
+
+[data-theme="light"] .rag-sum-text {
+  background: rgba(15, 23, 42, 0.02);
+}
+
+/* Large summary viewer (opened from the modal's "View" button) */
+.rag-viewer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 210;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(2, 6, 23, 0.66);
+  backdrop-filter: blur(3px);
+}
+
+.rag-viewer {
+  width: 100%;
+  max-width: 960px;
+  height: min(88vh, 900px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding: 1.4rem;
+  border-radius: var(--radius-lg);
+  box-shadow: 0 30px 80px rgba(2, 6, 23, 0.55);
+}
+
+.rag-viewer-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-shrink: 0;
+}
+
+.rag-viewer-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.rag-viewer-title > div {
+  min-width: 0;
+}
+
+.rag-viewer-title span {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rag-viewer-title h3 {
+  margin: 0.1rem 0 0;
+  font-size: 1.15rem;
+}
+
+.rag-viewer-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.rag-export-wrap {
+  position: relative;
+}
+
+.rag-export-wrap .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.rag-export-menu {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  inset-inline-end: 0;
+  z-index: 50;
+  min-width: 130px;
+  display: flex;
+  flex-direction: column;
+  padding: 0.3rem;
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+}
+
+.rag-export-menu button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.rag-export-menu button:hover {
+  background: rgba(var(--primary-rgb, 99, 102, 241), 0.12);
+}
+
+.rag-viewer-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.03);
+  line-height: 1.8;
+}
+
+[data-theme="light"] .rag-viewer-body {
+  background: rgba(15, 23, 42, 0.02);
+}
+
+@media (max-width: 980px) {
+  .rag-summary-modal {
+    max-height: 92vh;
+    padding: 1rem;
+  }
+
+  .rag-viewer-backdrop {
+    padding: 0.75rem;
+  }
+
+  .rag-viewer {
+    height: 92vh;
+    max-width: none;
+    padding: 1rem;
+  }
+
+  .rag-viewer-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.6rem;
+  }
+
+  .rag-viewer-tools {
+    justify-content: space-between;
+  }
+
+  .rag-viewer-body {
+    padding: 0.85rem;
+  }
+}
+
+@media (max-width: 980px) {
+  .rag-shell,
+  .rag-summary-page {
+    padding: 0.5rem 1rem 1rem;
+  }
+
+  /* Keep the chat pinned to the viewport so the input stays reachable. */
+  .rag-shell {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow: hidden;
+    gap: 0.75rem;
+  }
+
+  /* Header: brand on the start, toggles + avatar on the end. */
+  .rag-header {
+    padding: 0.45rem 0.6rem;
+  }
+
+  /* Tighten the right-side control cluster so it never overflows / clips. */
+  .rag-header .rag-header-end { gap: 0.4rem; }
+
+  /* Chat's model switcher becomes icon-only on phones (the label is wide). */
+  .chat-model-name { display: none; }
+  .chat-model-btn { padding: 0.4rem 0.5rem; }
+
+  .rag-summary-header,
+  .rag-summary-toolbar,
+  .rag-result-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  /* Specific enough to beat `.rag-header .rag-brand-text h1` (index.css:300),
+     which would otherwise keep the desktop 1.6rem size on mobile. */
+  .rag-header .rag-brand-text h1 { font-size: 1.05rem; }
+
+  /* The centered conversation title would collide with the brand + controls on
+     narrow screens; the active conversation is shown in the drawer instead. */
+  .rag-conv-title { display: none; }
+
+  .rag-menu-btn,
+  .rag-files-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.45rem 0.6rem;
+    min-height: 38px;
+    flex-shrink: 0;
+  }
+
+  .rag-summary-toolbar,
+  .rag-result-header {
+    align-items: stretch;
+  }
+
+  .rag-title-block,
+  .rag-summary-header > div {
+    text-align: start;
+  }
+
+  .rag-title-block h2 {
+    white-space: normal;
+  }
+
+  .rag-workspace {
+    flex-direction: column;
+    position: relative;
+  }
+
+  /* Side panels become off-canvas drawers: conversations from the start edge,
+     files from the end edge. */
+  .rag-side-panel {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    width: min(330px, 86vw) !important;
+    max-width: 86vw;
+    z-index: 110;
+    transition: transform 0.28s ease;
+    overflow-y: auto;
+    box-shadow: 0 22px 60px rgba(2, 6, 23, 0.45);
+  }
+
+  /* Conversations drawer — start edge. */
+  .rag-conv-panel {
+    inset-inline-start: 0;
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    transform: translateX(-105%);
+  }
+
+  body[dir="rtl"] .rag-conv-panel {
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    transform: translateX(105%);
+  }
+
+  /* Files drawer — end edge. */
+  .rag-files-panel {
+    inset-inline-end: 0;
+    border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+    transform: translateX(105%);
+  }
+
+  body[dir="rtl"] .rag-files-panel {
+    border-radius: 0 var(--radius-lg) var(--radius-lg) 0;
+    transform: translateX(-105%);
+  }
+
+  .rag-side-panel.open,
+  body[dir="rtl"] .rag-side-panel.open {
+    transform: translateX(0);
+  }
+
+  .rag-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    background: rgba(2, 6, 23, 0.55);
+    backdrop-filter: blur(2px);
+  }
+
+  .rag-sidebar-close {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-end;
+    padding: 0.35rem 0.6rem;
+    min-height: 36px;
+  }
+
+  /* Chat fills the remaining height; no min-width so it never overflows. */
+  .rag-chat-panel {
+    min-width: 0 !important;
+    width: auto !important;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .rag-summary-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .rag-summary-sidebar {
+    max-height: 360px;
+  }
+
+  .rag-summary-actions .btn,
+  .rag-summary-selects,
+  .rag-summary-selects label,
+  .rag-export,
+  .rag-export .btn {
+    width: 100%;
+  }
+}
+
+/* On phones, the app name + welcome line are hidden only on the chat views
+   (`.rag-header-compact`, set via AppHeader's hideBrandOnMobile) where the
+   right-side controls need the room. Everywhere else they stay visible, and the
+   logo always remains as the brand anchor. */
+@media (max-width: 600px) {
+  .rag-header-compact .rag-brand-text { display: none; }
+
+  /* Where the brand IS shown on phones (every page except the chat views),
+     tighten the bar and trim the logo + welcome-line type so the AIZZAK name
+     and the welcome line (first name) actually fit instead of ellipsizing.
+     `:not(.rag-header-compact)` raises specificity above the desktop rules and
+     keeps the chat headers untouched. */
+  .rag-header:not(.rag-header-compact) { gap: 0.5rem; padding-inline: 0.6rem; }
+  .rag-header:not(.rag-header-compact) .rag-brand { gap: 0.45rem; }
+  .rag-header:not(.rag-header-compact) .rag-brand-logo { width: 40px; height: 40px; }
+  .rag-header:not(.rag-header-compact) .rag-brand-text p { font-size: 0.78rem; }
+  .rag-header:not(.rag-header-compact) .rag-header-end { gap: 0.3rem; }
+}
+
+/* Contact form: name + email side by side, stacking on phones. */
+.contact-form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 600px) {
+  .contact-form-row { grid-template-columns: 1fr; }
+}
+
+/* ── Shared site footer (AppFooter) ── */
+.app-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--border-color);
+}
+
+.app-footer > span {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.app-footer-links {
+  display: flex;
+  gap: 1.25rem;
+  flex-wrap: wrap;
+}
+
+.app-footer-links a {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.app-footer-links a:hover {
+  color: var(--primary-color);
+}
+
+/* Row variant: compact, sits at the bottom of the fixed-height RAG shell. */
+.app-footer-row {
+  flex-shrink: 0;
+  padding-top: 0.45rem;
+}
+
+/* Page variant: scrollable pages — more breathing room, centered when wrapped. */
+.app-footer-page {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+}
+
+@media (max-width: 600px) {
+  .app-footer-page {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Admin panel: tabs · system monitor · retrieval config
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Shared pulse: users-table online dot + monitor live dot. */
+@keyframes onlinePulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
+  50%      { box-shadow: 0 0 0 5px rgba(34, 197, 94, 0.05); }
+}
+
+/* ── Tab bar ── */
+.admin-tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-color);
+  flex-wrap: wrap;
+}
+
+.admin-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.6rem 1rem;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: var(--transition);
+}
+
+.admin-tab:hover { color: var(--text-primary); }
+
+.admin-tab.active {
+  color: var(--primary-color);
+  border-bottom-color: var(--primary-color);
+}
+
+/* ── System monitor ── */
+.admin-mon-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.admin-live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #22c55e;
+  animation: onlinePulse 1.8s ease-in-out infinite;
+}
+
+.admin-live-dot.err {
+  background: var(--danger-color);
+  animation: none;
+}
+
+.admin-mon-error {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid var(--danger-color);
+  color: var(--danger-color);
+  padding: 0.6rem 0.9rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.admin-mon-placeholder {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.admin-mon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+.admin-mon-card {
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.admin-mon-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.admin-mon-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+  font-size: 0.98rem;
+}
+
+.admin-mon-title svg { color: var(--primary-color); }
+
+.admin-temp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--input-bg);
+}
+
+.admin-mon-body {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.admin-ring { position: relative; flex-shrink: 0; }
+
+.admin-ring-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.05rem;
+}
+
+.admin-ring-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  direction: ltr;
+  line-height: 1;
+}
+
+.admin-ring-value small {
+  font-size: 0.65rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-inline-start: 1px;
+}
+
+.admin-ring-label {
+  font-size: 0.62rem;
+  color: var(--text-secondary);
+}
+
+.admin-mon-rows {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.admin-statrow-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.25rem;
+}
+
+.admin-statrow-top strong {
+  color: var(--text-primary);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.admin-bar {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--input-bg);
+  overflow: hidden;
+}
+
+.admin-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.5s ease, background 0.5s ease;
+}
+
+.admin-spark {
+  width: 100%;
+  height: 42px;
+  display: block;
+  direction: ltr;
+}
+
+.admin-spark-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+}
+
+.admin-spark-cap {
+  margin-top: 0.3rem;
+  font-size: 0.7rem;
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+.admin-mon-unavailable {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1.5rem 0.5rem;
+  color: var(--text-secondary);
+  text-align: center;
+  font-size: 0.88rem;
+}
+
+.admin-mon-unavailable svg { color: #f59e0b; }
+
+.admin-mon-unavailable code {
+  font-size: 0.72rem;
+  background: var(--input-bg);
+  padding: 0.2rem 0.5rem;
+  border-radius: var(--radius-sm);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* ── Retrieval config form ── */
+.admin-cfg-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.75rem;
+}
+
+.admin-cfg-search {
+  flex: 1;
+  min-width: 220px;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 0.75rem;
+  color: var(--text-secondary);
+}
+
+.admin-cfg-search:focus-within { border-color: var(--primary-color); }
+
+.admin-cfg-search input {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+}
+
+.admin-cfg-search-clear {
+  display: flex;
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 0.1rem;
+}
+
+.admin-cfg-search-clear:hover { color: var(--text-primary); }
+
+.admin-cfg-hint {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.admin-cfg-group {
+  margin-bottom: 0.9rem;
+  overflow: hidden;
+}
+
+.admin-cfg-group-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1.25rem;
+  background: none;
+  border: none;
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: start;
+}
+
+.admin-cfg-group-head:hover { color: var(--primary-color); }
+
+.admin-cfg-group-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+}
+
+.admin-cfg-count { font-size: 0.75rem; font-weight: 500; }
+
+.admin-cfg-group-meta .chev { transition: transform 0.25s ease; }
+.admin-cfg-group-meta .chev.open { transform: rotate(180deg); }
+
+.admin-cfg-fields {
+  padding: 0 1.25rem 1rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-cfg-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--border-color);
+}
+
+.admin-cfg-row:first-child { border-top: none; }
+
+.admin-cfg-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.admin-cfg-label code {
+  font-size: 0.82rem;
+  direction: ltr;
+  overflow-wrap: anywhere;
+}
+
+.admin-cfg-control {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+}
+
+.admin-input {
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.85rem;
+  padding: 0.4rem 0.6rem;
+  width: 200px;
+  max-width: 100%;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.admin-input:focus { border-color: var(--primary-color); }
+
+.admin-json {
+  font-family: 'Courier New', monospace;
+  width: 320px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.admin-cfg-row.dirty .admin-input { border-color: var(--primary-color); }
+.admin-cfg-row.invalid .admin-input { border-color: var(--danger-color); }
+
+.admin-cfg-err {
+  color: var(--danger-color);
+  font-size: 0.72rem;
+}
+
+/* Multi-select (checkbox-list) fields, e.g. allowed_models — stack label over a full-width grid. */
+.admin-cfg-row.multiselect {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+.admin-cfg-row.multiselect .admin-cfg-control {
+  align-items: stretch;
+  width: 100%;
+}
+.admin-choice-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 0.5rem;
+  width: 100%;
+}
+.admin-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.admin-choice:hover { border-color: var(--primary-color); }
+.admin-choice.on { border-color: var(--primary-color); background: var(--input-bg); }
+.admin-choice input { cursor: pointer; flex-shrink: 0; }
+.admin-choice-name {
+  direction: ltr;
+  font-size: 0.85rem;
+  font-family: 'Courier New', monospace;
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.admin-choice-provider {
+  font-size: 0.66rem;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.admin-badge-rebuild {
+  background: rgba(245, 158, 11, 0.15);
+  color: #f59e0b;
+}
+
+.admin-badge-dirty {
+  background: rgba(59, 130, 246, 0.15);
+  color: var(--primary-color);
+}
+
+/* Toggle switch (RTL-aware via logical properties) */
+.admin-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.admin-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.admin-switch-track {
+  position: relative;
+  width: 38px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--input-bg);
+  border: 1px solid var(--border-color);
+  transition: background 0.2s, border-color 0.2s;
+  flex-shrink: 0;
+}
+
+.admin-switch-thumb {
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--text-secondary);
+  transition: inset-inline-start 0.2s ease, background 0.2s;
+}
+
+.admin-switch input:checked + .admin-switch-track {
+  background: rgba(59, 130, 246, 0.35);
+  border-color: var(--primary-color);
+}
+
+.admin-switch input:checked + .admin-switch-track .admin-switch-thumb {
+  inset-inline-start: 20px;
+  background: var(--primary-color);
+}
+
+.admin-switch input:focus-visible + .admin-switch-track {
+  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.25);
+}
+
+.admin-switch-text {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  min-width: 40px;
+}
+
+/* Sticky save bar */
+.admin-savebar {
+  position: sticky;
+  bottom: 1rem;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem 1.25rem;
+  margin-top: 1rem;
+  font-size: 0.88rem;
+}
+
+.admin-savebar-actions {
+  display: flex;
+  gap: 0.6rem;
+  margin-inline-start: auto;
+}
+
+/* Result banners */
+.admin-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.admin-notice svg { flex-shrink: 0; margin-top: 0.15rem; }
+
+.admin-notice button {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  padding: 0 0.2rem;
+}
+
+.admin-notice-success {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: var(--success-color);
+  color: var(--success-color);
+}
+
+.admin-notice-warn {
+  background: rgba(245, 158, 11, 0.12);
+  border-color: #f59e0b;
+  color: #f59e0b;
+}
+
+.admin-notice-error {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: var(--danger-color);
+  color: var(--danger-color);
+}
+
+/* ── Admin panel: phone (≤600px) ── */
+@media (max-width: 600px) {
+  .admin-tabs { gap: 0; }
+
+  .admin-tab {
+    flex: 1;
+    justify-content: center;
+    padding: 0.6rem 0.3rem;
+    font-size: 0.78rem;
+    gap: 0.3rem;
+  }
+
+  .admin-mon-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-ring { align-self: center; }
+
+  .admin-cfg-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-cfg-control { align-items: stretch; }
+
+  .admin-input,
+  .admin-json { width: 100%; }
+
+  .admin-savebar { bottom: 0.5rem; }
+
+  .admin-savebar-actions {
+    margin-inline-start: 0;
+    width: 100%;
+  }
+
+  .admin-savebar-actions .btn { flex: 1; }
+}
+
+/* The new AIZZAK workspace keeps its three panes in the document flow on
+   small screens; legacy off-canvas rules only apply to the retired UI. */
+@media (max-width: 980px) {
+  .rag-feature-workspace {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  .rag-feature-workspace .rag-conv-panel-static,
+  .rag-feature-workspace .rag-files-panel-static {
+    position: static;
+    inset: auto;
+    transform: none;
+    width: 100%;
+    max-height: none;
+  }
+
+  /* The chat is what the user opened the conversation for; the conversation
+     list and the files panel follow it once the panes stop sitting side by side. */
+  .rag-feature-workspace .rag-chat-panel.active {
+    order: -1;
+    min-height: 28rem;
+  }
+}
+
+.admin-user-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  color: var(--text-secondary);
+}
+
+.admin-user-table-wrap { overflow-x: auto; }
+.admin-user-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.admin-user-table th, .admin-user-table td { padding: 0.7rem; text-align: start; border-bottom: 1px solid var(--border-color); vertical-align: top; }
+.admin-user-table th { color: var(--text-secondary); font-weight: 600; }
+.admin-user-table small { display: block; margin-top: 0.2rem; color: var(--text-secondary); }
+.admin-user-table code { font-size: 0.75rem; white-space: nowrap; }
+.admin-presence { color: var(--text-secondary); }
+.admin-presence.online { color: #22c55e; font-weight: 600; }
+
+.admin-user-toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.admin-user-search {
+  flex: 1 1 16rem;
+  min-width: 0;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border-color);
+  border-radius: 0.5rem;
+  background: var(--bg-secondary, transparent);
+  color: inherit;
+  font: inherit;
+}
+.admin-user-pager { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+/* The range sits ahead of the controls in both directions; `start` follows dir. */
+.admin-user-pager .rag-scope-note { margin: 0; margin-inline-end: auto; }
+
+/* Set apart from the reversible actions above it: `danger-soft` is what
+   disabling wears, and the two must not read as the same weight of act. */
+.btn.admin-user-delete {
+  color: var(--danger-color);
+  border: 1px solid var(--danger-color);
+  background: transparent;
+}
+.btn.admin-user-delete:hover:not(:disabled) {
+  background: var(--danger-color);
+  color: #fff;
+}
