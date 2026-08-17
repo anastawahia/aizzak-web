@@ -4,9 +4,17 @@ import type { RagConversation } from './types';
 export const RAG_AGENT_KEY = 'rag_agent';
 const PAGE_LIMIT = 100;
 
-export async function listRagConversations(): Promise<RagConversation[]> {
+/**
+ * One space's RAG threads. `spaceId` is FIRST and has no default, so a call
+ * site that was not migrated fails `tsc` instead of quietly listing the wrong
+ * space (frontend plan §ف-٣).
+ *
+ * Both filters are sent: `space_id` alone would also return threads belonging
+ * to other agents that happen to live in this space.
+ */
+export async function listRagConversations(spaceId: string): Promise<RagConversation[]> {
   const page = await request('/api/v1/conversations', 'get', {
-    query: { agent_key: RAG_AGENT_KEY, limit: PAGE_LIMIT },
+    query: { space_id: spaceId, agent_key: RAG_AGENT_KEY, limit: PAGE_LIMIT },
   });
   return page.data;
 }
@@ -33,9 +41,14 @@ export function pinRagConversationModel(
   });
 }
 
-export function createRagConversation(title: string): Promise<RagConversation> {
+/**
+ * Start a thread INSIDE a space. The space is fixed at creation — a thread is
+ * never moved afterwards — so this is the only moment it is stated, and the
+ * pins that thread can hold are constrained to that space from here on.
+ */
+export function createRagConversation(spaceId: string, title: string): Promise<RagConversation> {
   return request('/api/v1/conversations', 'post', {
-    body: { agent_key: RAG_AGENT_KEY, title: title || null },
+    body: { space_id: spaceId, agent_key: RAG_AGENT_KEY, title: title || null },
   });
 }
 

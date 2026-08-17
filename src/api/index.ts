@@ -147,20 +147,48 @@ export async function listWorkspaceAgents(): Promise<WorkspaceAgent[]> {
   return page.data;
 }
 
-export async function listConversations(agentKey: string): Promise<Conversation[]> {
+export async function listConversations(
+  spaceId: string,
+  agentKey: string,
+): Promise<Conversation[]> {
   const page = await request('/api/v1/conversations', 'get', {
-    query: { agent_key: agentKey, limit: PAGE_LIMIT },
+    query: { space_id: spaceId, agent_key: agentKey, limit: PAGE_LIMIT },
   });
   return page.data;
 }
 
 export async function createConversation(
+  spaceId: string,
   agentKey: string,
   title?: string | null,
 ): Promise<Conversation> {
   return request('/api/v1/conversations', 'post', {
-    body: { agent_key: agentKey, title: title || null },
+    body: { space_id: spaceId, agent_key: agentKey, title: title || null },
   });
+}
+
+/**
+ * The space the file-editing agent's threads live in — its OLDEST one.
+ *
+ * This is a stopgap, and deliberately a visible one. Every conversation now
+ * belongs to a space, including the ones on the Dashboard, but the Dashboard
+ * has no space concept in its UI and the spaces plan put everything outside
+ * `/rag` out of scope. So rather than invent a picker there, this resolves the
+ * same space on every call — `listSpaces` is newest-first, so the last row is
+ * the workspace's first space, the one closest to the "main space" the backend
+ * plan describes but does not yet provision automatically.
+ *
+ * Two known consequences, neither silent:
+ *   • those threads are counted by `conversation_count` on that space's card in
+ *     `/rag`, while the space's own left column lists only `rag_agent` ones —
+ *     the card can therefore read higher than the panel;
+ *   • a workspace with more than `PAGE_LIMIT` spaces would not have its oldest
+ *     on the first page.
+ * Both disappear the moment the Dashboard is given a real space of its own.
+ */
+async function fileAgentSpaceId(): Promise<string | null> {
+  const page = await request('/api/v1/spaces', 'get', { query: { limit: PAGE_LIMIT } });
+  return page.data.at(-1)?.id ?? null;
 }
 
 export async function getConversation(conversationId: string): Promise<Conversation> {
@@ -196,11 +224,17 @@ export async function postConversationMessage(
 
 // Compatibility names consumed by the existing Dashboard/Chat screens.
 export async function listAgents(_userId?: string | number): Promise<Agent[]> {
-  return (await listConversations(FILE_AGENT_KEY)).map(toAgent);
+  const spaceId = await fileAgentSpaceId();
+  // A workspace with no space yet has no threads either, by construction —
+  // every thread is inside one. An empty list is the true answer, not an error.
+  if (!spaceId) return [];
+  return (await listConversations(spaceId, FILE_AGENT_KEY)).map(toAgent);
 }
 
 export async function createAgent(name: string, _modelName?: string): Promise<Agent> {
-  return toAgent(await createConversation(FILE_AGENT_KEY, name));
+  const spaceId = await fileAgentSpaceId();
+  if (!spaceId) unavailable('Creating an agent before any space exists');
+  return toAgent(await createConversation(spaceId, FILE_AGENT_KEY, name));
 }
 
 export async function getAgent(agentId: string | number): Promise<Agent> {

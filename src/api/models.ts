@@ -7,6 +7,7 @@ type Schemas = components['schemas'];
 export type WorkspaceAgent = Schemas['AgentOut'];
 export type Workspace = Schemas['WorkspaceOut'];
 export type WorkspacePatch = Schemas['WorkspacePatchIn'];
+export type Space = Schemas['SpaceOut'];
 export type Conversation = Schemas['ConversationOut'];
 export type ConversationCreate = Schemas['ConversationCreateIn'];
 export type ApiMessage = Schemas['MessageOut'];

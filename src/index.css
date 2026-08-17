@@ -1442,6 +1442,50 @@ a:hover {
 .rag-feature-shell { min-height: 100vh; }
 .rag-feature-workspace { flex: 1; min-height: 0; }
 
+/* ── Spaces (the /rag index and the quota meter) ── */
+
+/* The card is taller than a conversation card — it carries a meter as well as
+   chips — so its controls sit at the top rather than floating in the middle of
+   a two-line body. */
+.rag-space-card { align-items: flex-start; }
+.rag-space-card .rag-card-actions { padding-top: 0.15rem; }
+.rag-landing-count { margin-inline-start: auto; }
+
+.rag-quota {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 0.15rem;
+}
+
+.rag-quota-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  /* Latin digits and units inside an RTL paragraph: without this the "412 MB /
+     1 GB" pair reorders around the slash. */
+  direction: ltr;
+}
+
+body[dir="rtl"] .rag-quota-head { flex-direction: row-reverse; }
+
+/* The bar is the same track the re-index progress uses, recoloured by level.
+   Warning and critical are separate stops rather than a gradient because the
+   user's next action differs at each — free some space soon, versus this
+   upload will be refused. */
+.rag-quota .rag-progress-track { height: 6px; }
+
+.rag-quota-warning .rag-progress-track span {
+  background: linear-gradient(90deg, var(--primary-color), #f59e0b);
+}
+
+.rag-quota-critical .rag-progress-track span {
+  background: linear-gradient(90deg, #f59e0b, var(--danger-color, #ef4444));
+}
+
+.rag-quota-critical .rag-scope-note { color: var(--danger-color, #ef4444); }
+
 .rag-summary-panel {
   display: grid;
   gap: 0.55rem;

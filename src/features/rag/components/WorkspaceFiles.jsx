@@ -9,9 +9,12 @@ import {
   pinRagFile,
   reindexRagDocuments,
   renameRagFile,
+  SPACE_QUOTA_BYTES,
   unpinRagFile,
   uploadRagFile,
 } from '../api';
+import { formatBytes } from '../quota';
+import SpaceQuotaBar from './SpaceQuotaBar';
 import SummaryPanel from './SummaryPanel';
 
 // How often a running job is re-read. The server derives every number from
@@ -44,7 +47,23 @@ function reindexHint(file, t) {
   );
 }
 
-export default function WorkspaceFiles({ files, onChanged, conversationId, pinnedFileIds, onPinsChanged }) {
+/**
+ * A space's file panel.
+ *
+ * `bytesUsed` is the server's last answer for this space, passed down rather
+ * than summed from `files`: the rows are one page of a listing and a local
+ * total would also drift the moment another tab writes. Every mutation here
+ * calls `onChanged`, which is what re-reads it (frontend plan §ف-٧).
+ */
+export default function WorkspaceFiles({
+  spaceId,
+  bytesUsed,
+  files,
+  onChanged,
+  conversationId,
+  pinnedFileIds,
+  onPinsChanged,
+}) {
   const { t } = useSettings();
   const inputRef = useRef(null);
   const [uploading, setUploading] = useState(false);
@@ -90,9 +109,9 @@ export default function WorkspaceFiles({ files, onChanged, conversationId, pinne
       clearInterval(timer);
     };
   }, [jobId, jobRunning]);
-  // Pinning needs a conversation to pin INTO, so the controls only appear on
-  // `/rag/:id`. On the index page the panel stays a plain workspace file
-  // list — the honest shape, rather than a toggle with nowhere to write.
+  // Pinning needs a conversation to pin INTO, so the controls only appear once
+  // one is open. Without it the panel stays a plain file list — the honest
+  // shape, rather than a toggle with nowhere to write.
   const pinned = new Set(pinnedFileIds ?? []);
   const canPin = Boolean(conversationId);
 
@@ -176,9 +195,23 @@ export default function WorkspaceFiles({ files, onChanged, conversationId, pinne
     event.target.value = '';
     if (!file) return;
     setError('');
+    // A COURTESY, not a guard: the server checks the same thing under a lock
+    // and answers 409 `spaces.quota_exceeded`, and it is the one that decides.
+    // This exists only so a 900 MiB upload is refused before it is sent rather
+    // than after (§ف-٧), and it names the overflow so the refusal is
+    // actionable instead of a flat "no".
+    const used = Math.max(0, Number(bytesUsed) || 0);
+    if (used + file.size > SPACE_QUOTA_BYTES) {
+      const over = used + file.size - SPACE_QUOTA_BYTES;
+      setError(t(
+        `لا تتّسع حصّة الوحدة لهذا الملف: يتجاوزها بـ${formatBytes(over)}. احذف ملفات أو استخدم وحدة أخرى.`,
+        `This file does not fit the space quota — it exceeds it by ${formatBytes(over)}. Delete files or use another space.`,
+      ));
+      return;
+    }
     setUploading(true);
     try {
-      await uploadRagFile(file);
+      await uploadRagFile(spaceId, file);
       await onChanged();
     } catch (err) {
       setError(err?.response?.data?.detail || err.message);
@@ -203,15 +236,27 @@ export default function WorkspaceFiles({ files, onChanged, conversationId, pinne
   return (
     <div className="glass-panel rag-side-panel rag-files-panel rag-files-panel-static">
       <div className="rag-files-head">
-        <h3 className="rag-panel-title"><FileText size={16} /> {t('ملفات مساحة العمل', 'Workspace files')}</h3>
+        <h3 className="rag-panel-title"><FileText size={16} /> {t('ملفات الوحدة', 'Space files')}</h3>
         <span className="rag-panel-count">{files.length}</span>
       </div>
+
+      {/* Above the list, not below it: the ceiling is what decides whether the
+          upload button underneath will work at all. */}
+      <SpaceQuotaBar bytesUsed={bytesUsed} />
+
+      {/* Two separate facts, and users conflate them, so they are said
+          separately. First: these files belong to the SPACE — one upload from
+          any thread shows up in all of them. Second: a pin NARROWS what is
+          already shared; it never grants access to anything (§ف-٦). */}
+      <p className="rag-scope-note">
+        {t('كل محادثات هذه الوحدة ترى هذه الملفات.', 'Every conversation in this space sees these files.')}
+      </p>
       <p className="rag-scope-note">
         {!canPin
-          ? t('الملفات مشتركة في مساحة العمل، وتُثبَّت لكل محادثة من داخلها.', 'Files are workspace-wide; pin them to a conversation from inside it.')
+          ? t('افتح محادثة لتثبيت ملفات منها.', 'Open a conversation to pin files from it.')
           : pinned.size === 0
-            ? t('لا ملفات مثبَّتة: تجيب هذه المحادثة من كامل مساحة العمل.', 'Nothing pinned: this conversation answers from the whole workspace.')
-            : t(`تجيب هذه المحادثة من ${pinned.size} ملف مثبَّت فقط.`, `This conversation answers only from ${pinned.size} pinned file(s).`)}
+            ? t('بلا تثبيت: يجيب الوكيل من كل ملفات الوحدة. التثبيت اختياري ويضيّق النطاق فقط.', 'Nothing pinned: the agent answers from all of the space’s files. Pinning is optional and only narrows that.')
+            : t(`تجيب هذه المحادثة من ${pinned.size} ملف مثبَّت فقط، من بين ملفات الوحدة.`, `This conversation answers only from ${pinned.size} pinned file(s), out of the space’s files.`)}
       </p>
 
       {error && <p className="rag-inline-error" role="alert">{error}</p>}
@@ -297,8 +342,8 @@ export default function WorkspaceFiles({ files, onChanged, conversationId, pinne
                 onClick={() => togglePin(file)}
                 disabled={pinning !== null}
                 title={pinned.has(file.id)
-                  ? t('إلغاء التثبيت من هذه المحادثة', 'Unpin from this conversation')
-                  : t('تثبيت في هذه المحادثة', 'Pin to this conversation')}
+                  ? t('إلغاء التثبيت: تعود المحادثة للإجابة من كل ملفات الوحدة', 'Unpin: the conversation goes back to answering from all of the space’s files')
+                  : t('تثبيت: تجيب هذه المحادثة من المثبَّت وحده', 'Pin: this conversation answers from pinned files only')}
                 className="rag-file-summary-btn"
               >
                 {pinning === file.id
@@ -335,7 +380,7 @@ export default function WorkspaceFiles({ files, onChanged, conversationId, pinne
         open={deleting !== null}
         danger
         title={t('حذف الملف', 'Delete file')}
-        message={t('سيُحذف الملف من مساحة العمل. لا يمكن التراجع عن هذا الإجراء.', 'This removes the file from the workspace. This action cannot be undone.')}
+        message={t('سيُحذف الملف من هذه الوحدة، فلا تعود أي محادثة فيها تجيب منه. لا يمكن التراجع عن هذا الإجراء.', 'This removes the file from this space, so no conversation in it answers from the file any more. This action cannot be undone.')}
         confirmLabel={t('حذف', 'Delete')}
         cancelLabel={t('إلغاء', 'Cancel')}
         onConfirm={remove}

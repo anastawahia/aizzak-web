@@ -8,26 +8,51 @@ import type {
 
 const PAGE_LIMIT = 100;
 
-export async function listRagFiles(): Promise<RagFile[]> {
-  const page = await request('/api/v1/files', 'get', { query: { limit: PAGE_LIMIT } });
+// `spaceId` is the FIRST parameter of every space-scoped call below, and it
+// carries no default — deliberately, and it is the whole reason these
+// signatures changed rather than gaining an options bag. A space id appended
+// last with a fallback would let a call site that was never updated compile
+// happily and then read somebody else's space; in first position, every
+// un-migrated call site is a `tsc` failure, which is exactly what a migration
+// this wide needs (frontend plan §ف-٣).
+
+export async function listRagFiles(spaceId: string): Promise<RagFile[]> {
+  const page = await request('/api/v1/files', 'get', {
+    query: { space_id: spaceId, limit: PAGE_LIMIT },
+  });
   return page.data;
 }
 
-export async function listKnowledgeDocuments(): Promise<KnowledgeDocument[]> {
-  const page = await request('/api/v1/knowledge/documents', 'get', { query: { limit: PAGE_LIMIT } });
+export async function listKnowledgeDocuments(spaceId: string): Promise<KnowledgeDocument[]> {
+  const page = await request('/api/v1/knowledge/documents', 'get', {
+    query: { space_id: spaceId, limit: PAGE_LIMIT },
+  });
   return page.data;
 }
 
 /** A file is only indexed when its separate knowledge document says so. */
-export async function listWorkspaceKnowledgeFiles(): Promise<WorkspaceKnowledgeFile[]> {
-  const [files, documents] = await Promise.all([listRagFiles(), listKnowledgeDocuments()]);
+export async function listWorkspaceKnowledgeFiles(spaceId: string): Promise<WorkspaceKnowledgeFile[]> {
+  const [files, documents] = await Promise.all([
+    listRagFiles(spaceId),
+    listKnowledgeDocuments(spaceId),
+  ]);
   const documentsByFileId = new Map(documents.map((document) => [document.file_id, document]));
   return files.map((file) => ({ ...file, document: documentsByFileId.get(file.id) ?? null }));
 }
 
-export async function uploadRagFile(file: File): Promise<RagFile> {
+/**
+ * Register, upload and complete one file INTO a space.
+ *
+ * The space is named at registration and can never be changed afterwards (the
+ * backend's decision 3: no move between spaces), so this first call is the one
+ * moment the file's owner is decided — and it is also what the 1 GiB quota is
+ * measured against, which is why the server can refuse here with
+ * `409 spaces.quota_exceeded` before a single byte is PUT.
+ */
+export async function uploadRagFile(spaceId: string, file: File): Promise<RagFile> {
   const slot = await request('/api/v1/files', 'post', {
     body: {
+      space_id: spaceId,
       name: file.name,
       content_type: file.type || 'application/octet-stream',
       size_bytes: file.size,
@@ -110,10 +135,15 @@ export async function cancelRagReindexJob(jobId: string): Promise<RagReindexJob>
 /**
  * The files one conversation's retrieval is PINNED to (BE-RAG-005).
  *
- * A pin is a scope, not ownership: the file itself stays workspace-level and
- * is indexed once. With pins the agent answers only from those documents;
- * with none it answers from the whole workspace corpus, which is what every
- * conversation did before this existed.
+ * A pin NARROWS, it does not grant: every conversation in a space already sees
+ * every file in that space, so pinning picks a subset of what is already
+ * visible. With pins the agent answers only from those documents; with none it
+ * answers from the whole space's corpus.
+ *
+ * These three take no `spaceId` — and must not. The space is derived from the
+ * conversation server-side, and the server refuses a pin naming a file from
+ * another space, so a `spaceId` here could only ever restate what the
+ * conversation already determines, or contradict it (frontend plan §ف-٣).
  *
  * The backend returns references (`file_id`), never file metadata — the name,
  * size and index status belong to `GET /files` and are joined here by id,

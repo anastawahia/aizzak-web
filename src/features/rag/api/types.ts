@@ -3,11 +3,13 @@ import type {
   Conversation,
   Document,
   ReindexJob,
+  Space,
   Summary,
   SummaryJob,
   WorkspaceFile,
 } from '../../../api/models';
 
+export type RagSpace = Space;
 export type RagConversation = Conversation;
 export type RagFile = WorkspaceFile;
 export type KnowledgeDocument = Document;

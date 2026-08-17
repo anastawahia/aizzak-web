@@ -41,12 +41,45 @@ function requireBodyProperty(operationDefinition, property) {
   if (!schema?.properties?.[property]) fail(`request body property ${property} is missing`);
 }
 
+// ── Spaces (frontend plan §ف-٨) ──────────────────────────────────────
+// A space is the container everything else in this feature is scoped BY, so
+// its four routes are checked before anything that reads through them. The
+// listing's response shape is checked too, and `bytes_used` most of all: it is
+// the only number behind the quota meter, and a client that lost it would
+// render an empty bar over a space that is actually full — the meter lying is
+// the one failure §ف-٧ exists to prevent.
+const spacesList = operation('/api/v1/spaces', 'get');
+const spaceSchema = dereference(
+  dereference(spacesList.responses?.['200']?.content?.['application/json']?.schema)
+    ?.properties?.data?.items,
+);
+for (const property of ['id', 'name', 'bytes_used', 'file_count', 'conversation_count']) {
+  if (!spaceSchema?.properties?.[property]) fail(`SpaceOut.${property} is missing`);
+}
+
+// `file_count`/`conversation_count` above are not decoration either: the
+// delete confirmation NAMES them, and a confirmation that cannot say what it
+// is about to destroy is the defect §ف-٤ calls a UI error, not a user error.
+requireBodyProperty(operation('/api/v1/spaces', 'post'), 'name');
+
+const spaceRename = operation('/api/v1/spaces/{space_id}', 'patch');
+requireParameter(spaceRename, 'space_id', 'path');
+requireBodyProperty(spaceRename, 'name');
+requireParameter(operation('/api/v1/spaces/{space_id}', 'delete'), 'space_id', 'path');
+
 const conversationsList = operation('/api/v1/conversations', 'get');
 requireParameter(conversationsList, 'agent_key', 'query');
+// Without this filter every space's threads come back in one list, and the
+// left column of a space would show conversations that space does not own.
+requireParameter(conversationsList, 'space_id', 'query');
 
 const conversationsCreate = operation('/api/v1/conversations', 'post');
 requireBodyProperty(conversationsCreate, 'agent_key');
 requireBodyProperty(conversationsCreate, 'title');
+// A thread's space is fixed at creation and never moved, so losing this
+// property would not misfile a thread visibly — it would 422 every "new
+// conversation" click, or worse, file them all somewhere the user never chose.
+requireBodyProperty(conversationsCreate, 'space_id');
 
 for (const method of ['get', 'patch', 'delete']) {
   requireParameter(operation('/api/v1/conversations/{conversation_id}', method), 'conversation_id', 'path');
@@ -112,8 +145,13 @@ const pinDelete = operation('/api/v1/conversations/{conversation_id}/files/{file
 requireParameter(pinDelete, 'conversation_id', 'path');
 requireParameter(pinDelete, 'file_id', 'path');
 
+// The file panel reads this, and `space_id` is what makes it the SPACE's file
+// list rather than the workspace's. Losing the filter would show every space's
+// files in every space — the exact confusion decision 1 removed.
+requireParameter(operation('/api/v1/files', 'get'), 'space_id', 'query');
+
 const filesRegister = operation('/api/v1/files', 'post');
-for (const property of ['name', 'content_type', 'size_bytes']) requireBodyProperty(filesRegister, property);
+for (const property of ['space_id', 'name', 'content_type', 'size_bytes']) requireBodyProperty(filesRegister, property);
 for (const method of ['delete']) requireParameter(operation('/api/v1/files/{file_id}', method), 'file_id', 'path');
 
 // BE-RAG-006. The inline rename form writes through this route, and it is the
@@ -124,7 +162,10 @@ const fileRename = operation('/api/v1/files/{file_id}', 'patch');
 requireParameter(fileRename, 'file_id', 'path');
 requireBodyProperty(fileRename, 'name');
 requireParameter(operation('/api/v1/files/{file_id}/complete', 'post'), 'file_id', 'path');
-operation('/api/v1/knowledge/documents', 'get');
+// Joined against `GET /files` by id to show each file's index status, so it
+// has to be filtered by the SAME space — otherwise the join silently walks a
+// larger set on one side and pairs nothing new, hiding the drift.
+requireParameter(operation('/api/v1/knowledge/documents', 'get'), 'space_id', 'query');
 
 // BE-RAG-007/008. The re-index control writes through the POST and then POLLS
 // the GET; without the GET the UI would start a destructive rebuild it cannot

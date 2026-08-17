@@ -1,4 +1,4 @@
-import { BrowserRouter as Router, Routes, Route, Navigate, useParams } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import Login from './pages/Login';
 import Register from './pages/Register';
@@ -36,12 +36,17 @@ const AdminRoute = () => {
 };
 
 // The legacy summary page talked to endpoints AIZZAK does not expose
-// (BE-RAG-009…012). Its bookmarks land back on the conversation, which shows
-// the same capabilities as pending instead of failing on every action.
-const SummarizeRoute = () => {
-  const { agentId } = useParams();
-  return <Navigate to={agentId ? `/rag/${agentId}` : '/rag'} replace />;
-};
+// (BE-RAG-009…012). Its bookmarks land on the spaces index, since a summary
+// belongs to a document inside a space that this URL cannot name.
+const SummarizeRoute = () => <Navigate to="/rag" replace />;
+
+// `/rag/:agentId` addressed a conversation directly, back when conversations
+// were not inside anything. There is no longer a URL that can be built from
+// that id alone — a conversation is now reached through its space — and the
+// conversations those bookmarks named were wiped on 2026-08-16 regardless. So
+// the old shape redirects to the index rather than 404ing, the same treatment
+// `SummarizeRoute` gives its own retired links.
+const LegacyConversationRoute = () => <Navigate to="/rag" replace />;
 
 function App() {
   return (
@@ -73,14 +78,27 @@ function App() {
               <Rag />
             </PrivateRoute>
           } />
-          <Route path="/rag/:agentId" element={
+          <Route path="/rag/s/:spaceId" element={
             <PrivateRoute>
               <Rag />
             </PrivateRoute>
           } />
+          <Route path="/rag/s/:spaceId/:conversationId" element={
+            <PrivateRoute>
+              <Rag />
+            </PrivateRoute>
+          } />
+          {/* Declared AFTER `/rag/s/...` so the literal segment wins; react-router
+              ranks static segments above dynamic ones, but the order also keeps
+              the intent readable. */}
           <Route path="/rag/summarize/:agentId" element={
             <PrivateRoute>
               <SummarizeRoute />
+            </PrivateRoute>
+          } />
+          <Route path="/rag/:agentId" element={
+            <PrivateRoute>
+              <LegacyConversationRoute />
             </PrivateRoute>
           } />
           <Route path="/agent/:type" element={
