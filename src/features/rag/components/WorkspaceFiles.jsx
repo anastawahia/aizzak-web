@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
-import { Check, FileText, Loader2, Pencil, Pin, PinOff, RefreshCw, Trash2, Upload, X } from 'lucide-react';
+import { Check, Database, FileText, Loader2, Pencil, Pin, PinOff, Trash2, Upload, X } from 'lucide-react';
 import { useSettings } from '../../../contexts/SettingsContext';
 import ConfirmModal from '../../../components/ConfirmModal';
 import {
   cancelRagReindexJob,
   deleteRagFile,
   getRagReindexJob,
+  indexRagFile,
   pinRagFile,
   reindexRagDocuments,
   renameRagFile,
@@ -17,34 +18,85 @@ import { formatBytes } from '../quota';
 import SpaceQuotaBar from './SpaceQuotaBar';
 import SummaryPanel from './SummaryPanel';
 
-// How often a running job is re-read. The server derives every number from
+// How often work in flight is re-read. The server derives every number from
 // the documents themselves, so a poll is a read of the corpus — cheap, and
 // always in agreement with what the file rows below it show.
 const POLL_MS = 2000;
 
-// Only a document that has finished can be rebuilt: the server refuses a
-// `pending`/`indexing` one with a 409, because destroying a row a worker is
-// mid-pipeline on would break its chunk write.
-const REBUILDABLE = ['indexed', 'failed'];
+// The panel stops polling after this many idle-but-unfinished rounds (~2
+// minutes). A document stays `pending` for as long as no worker picks it up,
+// and a knowledge worker that is down would otherwise have this panel asking
+// forever, for a whole session, about something no answer is coming for.
+const MAX_POLLS = 60;
 
-function documentStatus(file, t) {
-  if (!file.document) return t('بانتظار مستند المعرفة', 'Awaiting knowledge document');
-  return file.document.status === 'ready'
-    ? t('مفهرس', 'Indexed')
-    : `${t('حالة المعرفة', 'Knowledge')}: ${file.document.status}`;
+// A document's lifecycle is one-way `pending → indexing → (indexed | failed)`.
+// The first two mean a worker owes this file an answer; the last two are the
+// server's final word.
+const IN_FLIGHT = ['pending', 'indexing'];
+
+/**
+ * What the "فهرسة" button does for this file, or why it cannot.
+ *
+ * ONE control covers every state, because from where the user stands there is
+ * one question — "is this file searchable?" — and one act that changes the
+ * answer. The two server calls behind it are an implementation detail of that
+ * act: a file with no document has never been indexed and needs one created;
+ * a `failed` document has to be replaced rather than resumed (the index it
+ * would have had was never built), which is what `reindex` is for.
+ *
+ * There is deliberately NO action for an `indexed` file. Re-indexing a working
+ * index was a button here once; it destroyed that index up front to rebuild
+ * it, which meant one stray click made a file stop answering for as long as
+ * the job took. Nothing about a file changes after it is indexed — its bytes
+ * are immutable and a rename touches no chunk — so the operation could only
+ * ever cost something.
+ */
+function indexAction(file) {
+  if (!file.document) return 'index';
+  if (file.document.status === 'failed') return 'retry';
+  return null;
 }
 
-function reindexHint(file, t) {
-  if (!file.document) {
-    return t('لا مستند معرفة لهذا الملف بعد.', 'This file has no knowledge document yet.');
+function documentStatus(file, t) {
+  if (!file.document) return t('غير مفهرس', 'Not indexed');
+  switch (file.document.status) {
+    case 'indexed':
+      return t('مفهرس', 'Indexed');
+    case 'indexing':
+      return t('جارٍ الفهرسة', 'Indexing');
+    case 'pending':
+      return t('في الانتظار', 'Queued');
+    case 'failed':
+      return t('فشلت الفهرسة', 'Indexing failed');
+    default:
+      return `${t('حالة المعرفة', 'Knowledge')}: ${file.document.status}`;
   }
-  if (!REBUILDABLE.includes(file.document.status)) {
-    return t('الفهرسة جارية بالفعل لهذا الملف.', 'This file is already being indexed.');
+}
+
+function documentStatusClass(file) {
+  if (!file.document) return 'unindexed';
+  if (file.document.status === 'indexed') return 'indexed';
+  if (file.document.status === 'failed') return 'failed';
+  return 'pending';
+}
+
+function indexHint(file, t) {
+  switch (indexAction(file)) {
+    case 'index':
+      return t(
+        'فهرسة الملف: لا يُجيب الوكيل من هذا الملف قبل فهرسته.',
+        'Index this file: the agent answers nothing from it until it is indexed.',
+      );
+    case 'retry':
+      return t(
+        'أعِد المحاولة: فشلت فهرسة هذا الملف، ولا فهرس قائم يُفقَد.',
+        'Try again: indexing this file failed, and there is no working index to lose.',
+      );
+    default:
+      return file.document?.status === 'indexed'
+        ? t('هذا الملف مفهرس بالفعل.', 'This file is already indexed.')
+        : t('الفهرسة جارية بالفعل لهذا الملف.', 'This file is already being indexed.');
   }
-  return t(
-    'إعادة بناء الفهرس: لن يُجيب هذا الملف عن أي بحث حتى تنتهي المهمة.',
-    'Rebuild the index: this file answers no search until the job finishes.',
-  );
 }
 
 /**
@@ -63,6 +115,8 @@ export default function WorkspaceFiles({
   conversationId,
   pinnedFileIds,
   onPinsChanged,
+  open = false,
+  onClose,
 }) {
   const { t } = useSettings();
   const inputRef = useRef(null);
@@ -73,7 +127,7 @@ export default function WorkspaceFiles({
   const [renameName, setRenameName] = useState('');
   const [savingName, setSavingName] = useState(false);
   const [job, setJob] = useState(null);
-  const [confirmingReindex, setConfirmingReindex] = useState(null);
+  const [indexing, setIndexing] = useState(null);
   const [cancellingJob, setCancellingJob] = useState(false);
   const [error, setError] = useState('');
   // The poll refreshes the file list too, because the document statuses those
@@ -109,6 +163,51 @@ export default function WorkspaceFiles({
       clearInterval(timer);
     };
   }, [jobId, jobRunning]);
+
+  // The SECOND poll, and it is not the job's: a plain first indexing produces
+  // no job at all — just a `pending` document a worker will pick up — so
+  // without this the row would sit on "في الانتظار" until the user reloaded
+  // the page, and the feature would look broken at exactly the moment it is
+  // working. It re-reads the listing while any document is `pending` or
+  // `indexing`.
+  //
+  // During a RETRY both polls run, since that path has a job as well as a
+  // pending document. They are the same read at the same interval, so the cost
+  // is one extra request every two seconds for as long as one retry is in
+  // flight — and the alternative, suppressing this one whenever a job exists,
+  // would make the common case depend on the rare one.
+  const inFlightCount = files.filter((file) => IN_FLIGHT.includes(file.document?.status)).length;
+  useEffect(() => {
+    if (inFlightCount === 0) return undefined;
+    let stopped = false;
+    let rounds = 0;
+    const timer = setInterval(async () => {
+      // A ceiling rather than an unbounded watch: a document nobody is
+      // consuming stays `pending` forever, and this panel is often left open
+      // for a whole session. The row keeps showing the true status when the
+      // polling stops — it just stops asking.
+      if (rounds >= MAX_POLLS) {
+        clearInterval(timer);
+        return;
+      }
+      rounds += 1;
+      try {
+        await changedRef.current();
+      } catch {
+        // Silent, deliberately: this poll is a background refresh nobody
+        // asked for, and an error banner over it would blame the user's last
+        // action for a failure that has nothing to do with it. The row keeps
+        // showing what it last knew.
+        clearInterval(timer);
+      }
+      if (stopped) clearInterval(timer);
+    }, POLL_MS);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+    };
+  }, [inFlightCount]);
+
   // Pinning needs a conversation to pin INTO, so the controls only appear once
   // one is open. Without it the panel stays a plain file list — the honest
   // shape, rather than a toggle with nowhere to write.
@@ -160,19 +259,33 @@ export default function WorkspaceFiles({
     }
   };
 
-  const startReindex = async () => {
-    const file = confirmingReindex;
-    setConfirmingReindex(null);
-    if (!file?.document) return;
+  /**
+   * The button. One handler, because it is one act — see `indexAction`.
+   *
+   * Neither branch confirms first. The old re-index button did, and had to:
+   * it destroyed a working index before rebuilding it, so a stray click cost
+   * the user a file that answered nothing for the length of the job. Neither
+   * of these can take anything away — one creates an index that does not
+   * exist, the other replaces one that failed to build — so a confirmation
+   * would be a dialog that only ever asks "are you sure you want the thing
+   * you just pressed?".
+   */
+  const startIndexing = async (file) => {
+    const action = indexAction(file);
+    if (!action || indexing) return;
     setError('');
+    setIndexing(file.id);
     try {
-      setJob(await reindexRagDocuments([file.document.id]));
-      // Immediately, not on the first poll: the old document is already gone
-      // server-side, and a row still claiming "Indexed" for two seconds would
-      // be the one lie this whole feature is careful not to tell.
+      if (action === 'retry') setJob(await reindexRagDocuments([file.document.id]));
+      else await indexRagFile(file.id);
+      // Immediately, not on the first poll: the row must stop saying "not
+      // indexed" the moment the server has accepted the work, or the user
+      // presses again believing nothing happened.
       await onChanged();
     } catch (err) {
       setError(err?.response?.data?.detail || err.message);
+    } finally {
+      setIndexing(null);
     }
   };
 
@@ -234,10 +347,15 @@ export default function WorkspaceFiles({
   };
 
   return (
-    <div className="glass-panel rag-side-panel rag-files-panel rag-files-panel-static">
+    <aside className={`glass-panel rag-side-panel rag-files-panel rag-files-panel-static${open ? ' open' : ''}`}>
       <div className="rag-files-head">
-        <h3 className="rag-panel-title"><FileText size={16} /> {t('ملفات الوحدة', 'Space files')}</h3>
-        <span className="rag-panel-count">{files.length}</span>
+        <div className="rag-files-title">
+          <h3 className="rag-panel-title"><FileText size={16} /> {t('ملفات الوحدة', 'Space files')}</h3>
+          <span className="rag-panel-count">{files.length}</span>
+        </div>
+        <button type="button" className="btn btn-secondary rag-sidebar-close" onClick={onClose} aria-label={t('إغلاق الملفات', 'Close files')}>
+          <X size={17} />
+        </button>
       </div>
 
       {/* Above the list, not below it: the ceiling is what decides whether the
@@ -250,6 +368,17 @@ export default function WorkspaceFiles({
           already shared; it never grants access to anything (§ف-٦). */}
       <p className="rag-scope-note">
         {t('كل محادثات هذه الوحدة ترى هذه الملفات.', 'Every conversation in this space sees these files.')}
+      </p>
+      {/* The third sentence, and it is new: the panel used to be able to stay
+          silent about indexing because uploading did it. Now a file can sit
+          here, visible and named and counted against the quota, and answer
+          nothing — so the one thing a user must be told is what the button
+          beside each row is for. */}
+      <p className="rag-scope-note">
+        {t(
+          'الرفع لا يفهرس: اضغط زر الفهرسة بجانب الملف ليصير قابلاً للبحث.',
+          'Uploading does not index: press the index button beside a file to make it searchable.',
+        )}
       </p>
       <p className="rag-scope-note">
         {!canPin
@@ -270,11 +399,15 @@ export default function WorkspaceFiles({
         <div className="rag-progress">
           <div>
             <span>
+              {/* "الفهرسة", not "إعادة الفهرسة": the only thing that opens
+                  this panel now is a retry of a document whose indexing
+                  failed, and calling that a RE-index would tell the user
+                  something is being rebuilt when nothing was ever built. */}
               {job.status === 'running'
-                ? t('جارٍ إعادة الفهرسة', 'Re-indexing')
+                ? t('جارٍ الفهرسة', 'Indexing')
                 : job.status === 'cancelled'
-                  ? t('أُلغيت إعادة الفهرسة', 'Re-indexing cancelled')
-                  : t('اكتملت إعادة الفهرسة', 'Re-indexing finished')}
+                  ? t('أُلغيت الفهرسة', 'Indexing cancelled')
+                  : t('اكتملت الفهرسة', 'Indexing finished')}
               {' · '}
               {job.finished}/{job.total}
             </span>
@@ -289,8 +422,8 @@ export default function WorkspaceFiles({
                 )
               : job.status === 'cancelled'
                 ? t(
-                    'لم تُستأنف المستندات التي لم تبدأ، وهي الآن غير مفهرسة حتى تُعاد فهرستها.',
-                    'The documents that had not started were dropped; they stay unindexed until re-indexed again.',
+                    'لم تُستأنف المستندات التي لم تبدأ، وهي الآن غير مفهرسة حتى تُفهرس من جديد.',
+                    'The documents that had not started were dropped; they stay unindexed until indexed again.',
                   )
                 : t('بانتظار العامل...', 'Waiting for a worker...')}
           </p>
@@ -309,7 +442,9 @@ export default function WorkspaceFiles({
 
       <div className="rag-scroll-list rag-files-scroll">
         {files.length === 0 && <p className="rag-empty-hint">{t('لا توجد ملفات بعد.', 'No files yet.')}</p>}
-        {files.map((file) => (
+        {files.map((file) => {
+          const action = indexAction(file);
+          return (
           <div key={file.id} className={`rag-file-row${pinned.has(file.id) ? ' pinned' : ''}`}>
             {/* `rag-rename-form` only, not `rag-file-rename-form`: the row it
                 sits inside already supplies the padding and background that
@@ -332,43 +467,58 @@ export default function WorkspaceFiles({
                 </button>
               </form>
             ) : (<>
-            <span className="rag-file-name" title={file.name}>{file.name}</span>
-            <span className={`rag-file-badge ${file.document?.status === 'ready' ? 'indexed' : 'pending'}`}>
-              {documentStatus(file, t)}
-            </span>
-            {canPin && (
+            <div className="rag-file-main">
+              <span className="rag-file-name" title={file.name}>{file.name}</span>
+            {/* `indexed`, the server's own word for a finished document. The
+                badge asked for `ready` until manual indexing landed — a status
+                this API never emits — so every file read as "not indexed",
+                which nobody noticed while nothing depended on the answer. The
+                button next to it does. */}
+              <span className={`rag-file-badge ${documentStatusClass(file)}`}>
+                {documentStatus(file, t)}
+              </span>
+            </div>
+
+            {action && (
               <button
                 type="button"
-                onClick={() => togglePin(file)}
-                disabled={pinning !== null}
-                title={pinned.has(file.id)
-                  ? t('إلغاء التثبيت: تعود المحادثة للإجابة من كل ملفات الوحدة', 'Unpin: the conversation goes back to answering from all of the space’s files')
-                  : t('تثبيت: تجيب هذه المحادثة من المثبَّت وحده', 'Pin: this conversation answers from pinned files only')}
-                className="rag-file-summary-btn"
+                onClick={() => startIndexing(file)}
+                disabled={indexing !== null || jobRunning}
+                title={indexHint(file, t)}
+                className={`rag-index-file-btn${action === 'retry' ? ' retry' : ''}`}
               >
-                {pinning === file.id
-                  ? <Loader2 size={16} className="spin" />
-                  : pinned.has(file.id) ? <PinOff size={16} /> : <Pin size={16} />}
+                {indexing === file.id ? <Loader2 size={16} className="spin" /> : <Database size={16} />}
+                <span>{action === 'retry' ? t('إعادة محاولة الفهرسة', 'Retry indexing') : t('فهرسة الملف', 'Index file')}</span>
               </button>
             )}
-            <button type="button" onClick={() => startRename(file)} title={t('إعادة تسمية الملف (الامتداد ثابت)', 'Rename file (the extension is fixed)')} className="rag-file-summary-btn">
-              <Pencil size={16} />
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmingReindex(file)}
-              disabled={jobRunning || !REBUILDABLE.includes(file.document?.status)}
-              title={reindexHint(file, t)}
-              className="rag-file-summary-btn"
-            >
-              <RefreshCw size={16} />
-            </button>
-            <button type="button" onClick={() => setDeleting(file.id)} title={t('حذف الملف', 'Delete file')} className="rag-file-summary-btn">
-              <Trash2 size={16} />
-            </button>
+
+            <div className="rag-file-tools">
+              {canPin && (
+                <button
+                  type="button"
+                  onClick={() => togglePin(file)}
+                  disabled={pinning !== null}
+                  title={pinned.has(file.id)
+                    ? t('إلغاء التثبيت: تعود المحادثة للإجابة من كل ملفات الوحدة', 'Unpin: the conversation goes back to answering from all of the space’s files')
+                    : t('تثبيت: تجيب هذه المحادثة من المثبَّت وحده', 'Pin: this conversation answers from pinned files only')}
+                  className="rag-file-summary-btn"
+                >
+                  {pinning === file.id
+                    ? <Loader2 size={16} className="spin" />
+                    : pinned.has(file.id) ? <PinOff size={16} /> : <Pin size={16} />}
+                </button>
+              )}
+              <button type="button" onClick={() => startRename(file)} title={t('إعادة تسمية الملف (الامتداد ثابت)', 'Rename file (the extension is fixed)')} className="rag-file-summary-btn">
+                <Pencil size={16} />
+              </button>
+              <button type="button" onClick={() => setDeleting(file.id)} title={t('حذف الملف', 'Delete file')} className="rag-file-summary-btn danger">
+                <Trash2 size={16} />
+              </button>
+            </div>
             </>)}
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* The joined rows, not the raw files: the panel needs each file's
@@ -387,22 +537,9 @@ export default function WorkspaceFiles({
         onCancel={() => setDeleting(null)}
       />
 
-      {/* Confirmed rather than fired on one click, because the destruction is
-          real and immediate: the old index is deleted BEFORE the new one is
-          built, so the file goes quiet the moment this is accepted. */}
-      <ConfirmModal
-        open={confirmingReindex !== null}
-        danger
-        title={t('إعادة فهرسة الملف', 'Re-index file')}
-        message={t(
-          'سيُحذف فهرس هذا الملف ويُبنى من جديد. لن يُجيب الملف عن أي بحث حتى تنتهي المهمة، وإلغاؤها يتركه غير مفهرس.',
-          'This deletes the file’s index and rebuilds it. The file answers no search until the job finishes, and cancelling leaves it unindexed.',
-        )}
-        confirmLabel={t('إعادة الفهرسة', 'Re-index')}
-        cancelLabel={t('إلغاء', 'Cancel')}
-        onConfirm={startReindex}
-        onCancel={() => setConfirmingReindex(null)}
-      />
-    </div>
+      {/* The re-index confirmation that stood here is gone with the button it
+          guarded. It existed because that operation destroyed a working index
+          up front; nothing the panel can start does that any more. */}
+    </aside>
   );
 }

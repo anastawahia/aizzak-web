@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import {
-  Download, Eye, FileText, Languages, Loader2, Play, Square, Trash2,
+  ChevronDown, Download, Eye, FileText, Languages, Loader2, Play, Square, Trash2, X,
 } from 'lucide-react';
 import { useSettings } from '../../../contexts/SettingsContext';
 import ConfirmModal from '../../../components/ConfirmModal';
@@ -43,7 +44,6 @@ export default function SummaryPanel({ files = [] }) {
   const [documentId, setDocumentId] = useState('');
   const [kind, setKind] = useState('full');
   const [sumLang, setSumLang] = useState('auto');
-  const [format, setFormat] = useState('pdf');
 
   const [summary, setSummary] = useState(null);
   const [job, setJob] = useState(null);
@@ -52,8 +52,11 @@ export default function SummaryPanel({ files = [] }) {
   const [busy, setBusy] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [viewerOpen, setViewerOpen] = useState(false);
+  const [exportOpen, setExportOpen] = useState(false);
 
   const pollRef = useRef(null);
+  const keyVersionRef = useRef(0);
 
   const say = useCallback((message, isError = false) => {
     setStatus(message);
@@ -90,6 +93,27 @@ export default function SummaryPanel({ files = [] }) {
 
   useEffect(() => stopPolling, [stopPolling]);
 
+  const closeViewer = useCallback(() => {
+    setViewerOpen(false);
+    setExportOpen(false);
+  }, []);
+
+  useEffect(() => {
+    if (!viewerOpen) return undefined;
+
+    const previousOverflow = document.body.style.overflow;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') closeViewer();
+    };
+
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [closeViewer, viewerOpen]);
+
   /**
    * Changing any part of the key clears the result.
    *
@@ -100,10 +124,12 @@ export default function SummaryPanel({ files = [] }) {
    * which the old summary sits under the new heading.
    */
   const changeKey = useCallback((apply) => {
+    keyVersionRef.current += 1;
     setSummary(null);
     setStatus('');
+    closeViewer();
     apply();
-  }, []);
+  }, [closeViewer]);
 
   const finish = useCallback((finished) => {
     stopPolling();
@@ -111,9 +137,14 @@ export default function SummaryPanel({ files = [] }) {
     setJob(finished);
 
     if (finished.status === 'succeeded') {
+      const keyVersion = keyVersionRef.current;
       say(t('اكتمل الملخص.', 'Summary ready.'));
       getSummary(finished.document_id, finished.kind, finished.lang)
-        .then((built) => setSummary(built))
+        .then((built) => {
+          if (keyVersion !== keyVersionRef.current) return;
+          setSummary(built);
+          if (built) setViewerOpen(true);
+        })
         .catch((error) => say(errorText(error), true));
       return;
     }
@@ -169,9 +200,17 @@ export default function SummaryPanel({ files = [] }) {
 
   const handleShow = async () => {
     if (!activeDocumentId) return;
+    const keyVersion = keyVersionRef.current;
     try {
       const stored = await getSummary(activeDocumentId, kind, sumLang);
+      if (keyVersion !== keyVersionRef.current) return;
       setSummary(stored);
+      if (stored) {
+        setExportOpen(false);
+        setViewerOpen(true);
+      } else {
+        closeViewer();
+      }
       say(stored
         ? t('يُعرض الملخص المحفوظ.', 'Showing the saved summary.')
         : t('لا يوجد ملخص محفوظ بهذه الخيارات بعد.', 'Nothing is saved for these options yet.'), !stored);
@@ -185,6 +224,7 @@ export default function SummaryPanel({ files = [] }) {
     try {
       const deleted = await deleteSummary(activeDocumentId, kind, sumLang);
       setSummary(null);
+      closeViewer();
       say(deleted
         ? t('حُذف الملخص.', 'Summary deleted.')
         : t('لم يكن هناك ملخص محفوظ لحذفه.', 'There was nothing saved to delete.'));
@@ -193,8 +233,9 @@ export default function SummaryPanel({ files = [] }) {
     }
   };
 
-  const handleExport = async () => {
+  const handleExport = async (format) => {
     if (!summary) return;
+    setExportOpen(false);
     setExporting(true);
     try {
       const name = selected?.name ?? 'summary';
@@ -211,7 +252,8 @@ export default function SummaryPanel({ files = [] }) {
   const running = busy && job && !isSummaryJobFinished(job);
 
   return (
-    <section className="rag-summary-panel" aria-label={t('الملخصات', 'Summaries')}>
+    <>
+      <section className="rag-summary-panel" aria-label={t('الملخصات', 'Summaries')}>
       <div className="rag-summary-head">
         <h4><FileText size={15} /> {t('الملخصات', 'Summaries')}</h4>
       </div>
@@ -227,18 +269,18 @@ export default function SummaryPanel({ files = [] }) {
         <>
           <p className="rag-scope-note">
             {t(
-              'الملخص محفوظ لكل (ملف · نوع · لغة) على حدة، ويُتلَف إذا أُعيدت فهرسة الملف — لأنه يصف نصًّا تغيّر.',
-              'A summary is saved per (file · kind · language), and is destroyed if the file is re-indexed — because it describes text that changed.',
+              'اختر الملف ونوع الملخص ولغته، ثم ابدأ التلخيص.',
+              'Choose the file, summary type, and language, then start summarising.',
             )}
           </p>
 
-          <div className="rag-summary-controls">
-            <label>
-              <FileText size={15} />
+          <div className="rag-summary-fields">
+            <label className="rag-summary-field">
+              <span><FileText size={14} /> {t('الملف', 'File')}</span>
               <select
                 value={activeDocumentId}
                 onChange={(event) => changeKey(() => setDocumentId(event.target.value))}
-                disabled={running}
+                disabled={busy}
                 aria-label={t('الملف', 'File')}
               >
                 {summarisable.map((file) => (
@@ -246,23 +288,24 @@ export default function SummaryPanel({ files = [] }) {
                 ))}
               </select>
             </label>
-            <label>
+            <label className="rag-summary-field">
+              <span>{t('نوع الملخص', 'Summary type')}</span>
               <select
                 value={kind}
                 onChange={(event) => changeKey(() => setKind(event.target.value))}
-                disabled={running}
+                disabled={busy}
                 aria-label={t('نوع الملخص', 'Summary kind')}
               >
                 <option value="full">{t('ملخص كامل', 'Full summary')}</option>
                 <option value="overview">{t('نظرة سريعة', 'Quick overview')}</option>
               </select>
             </label>
-            <label>
-              <Languages size={15} />
+            <label className="rag-summary-field">
+              <span><Languages size={14} /> {t('اللغة', 'Language')}</span>
               <select
                 value={sumLang}
                 onChange={(event) => changeKey(() => setSumLang(event.target.value))}
-                disabled={running}
+                disabled={busy}
                 aria-label={t('لغة الملخص', 'Summary language')}
               >
                 <option value="auto">{t('لغة المستند', 'Document’s language')}</option>
@@ -272,25 +315,33 @@ export default function SummaryPanel({ files = [] }) {
             </label>
           </div>
 
-          <div className="rag-summary-controls">
-            <button type="button" onClick={handleBuild} disabled={running || !activeDocumentId} className="btn btn-primary">
-              {running ? <Loader2 size={15} className="spin" /> : <Play size={15} />}
-              {t('تلخيص', 'Summarise')}
+          <div className="rag-summary-primary-actions">
+            <button type="button" onClick={handleBuild} disabled={busy || !activeDocumentId} className="btn btn-primary">
+              {busy ? <Loader2 size={15} className="spin" /> : <Play size={15} />}
+              {busy ? t('جارٍ التلخيص…', 'Summarising…') : t('بدء التلخيص', 'Start summarising')}
             </button>
-            <button type="button" onClick={handleCancel} disabled={!running} className="btn btn-secondary">
-              <Square size={15} /> {t('إيقاف', 'Stop')}
-            </button>
-            <button type="button" onClick={handleShow} disabled={running || !activeDocumentId} className="btn btn-secondary">
-              <Eye size={15} /> {t('عرض المحفوظ', 'Show saved')}
-            </button>
-            <button
-              type="button"
-              onClick={() => setConfirmingDelete(true)}
-              disabled={running || !activeDocumentId}
-              className="btn btn-secondary"
-            >
-              <Trash2 size={15} /> {t('حذف', 'Delete')}
-            </button>
+            {running && (
+              <button type="button" onClick={handleCancel} className="btn btn-secondary">
+                <Square size={15} /> {t('إيقاف', 'Stop')}
+              </button>
+            )}
+          </div>
+
+          <div className="rag-summary-saved">
+            <span className="rag-summary-saved-label">{t('الملخص المحفوظ', 'Saved summary')}</span>
+            <div className="rag-summary-saved-actions">
+              <button type="button" onClick={handleShow} disabled={busy || !activeDocumentId} className="btn btn-secondary">
+                <Eye size={15} /> {t('عرض', 'View')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setConfirmingDelete(true)}
+                disabled={busy || !activeDocumentId}
+                className="btn btn-secondary danger-soft"
+              >
+                <Trash2 size={15} /> {t('حذف', 'Delete')}
+              </button>
+            </div>
           </div>
 
           {running && (
@@ -316,45 +367,6 @@ export default function SummaryPanel({ files = [] }) {
 
           {status && <div className={`rag-status ${statusError ? 'error' : ''}`}>{status}</div>}
 
-          {summary && (
-            <div className="rag-result-shell">
-              <div className="rag-result-header">
-                <div>
-                  <span>{selected?.name}</span>
-                  <h3>
-                    {summary.kind === 'overview' ? t('نظرة سريعة', 'Quick overview') : t('ملخص كامل', 'Full summary')}
-                  </h3>
-                </div>
-                <div className="rag-export">
-                  <select value={format} onChange={(event) => setFormat(event.target.value)}>
-                    <option value="pdf">PDF</option>
-                    <option value="docx">Word</option>
-                  </select>
-                  <button type="button" onClick={handleExport} disabled={exporting} className="btn btn-secondary">
-                    {exporting ? <Loader2 size={15} className="spin" /> : <Download size={15} />}
-                    {t('تصدير', 'Export')}
-                  </button>
-                </div>
-              </div>
-
-              {summary.truncated && (
-                <p className="rag-scope-note">
-                  {t(
-                    `هذا ملخص لأوّل ${summary.source_chunks} مقطعًا من المستند، لا للمستند كاملًا.`,
-                    `This summarises the first ${summary.source_chunks} chunks of the document, not all of it.`,
-                  )}
-                </p>
-              )}
-
-              <div className="markdown-body rag-result-body" dir={uiLang === 'ar' ? 'rtl' : 'ltr'}>
-                <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                  {summary.text || t('(ملخص فارغ)', '(empty summary)')}
-                </ReactMarkdown>
-              </div>
-
-              <p className="rag-scope-note">{t('كُتب بواسطة', 'Written by')} {summary.model}</p>
-            </div>
-          )}
         </>
       )}
 
@@ -371,7 +383,96 @@ export default function SummaryPanel({ files = [] }) {
         onConfirm={handleDelete}
         onCancel={() => setConfirmingDelete(false)}
       />
-    </section>
+      </section>
+
+      {viewerOpen && summary && createPortal(
+        <div className="rag-viewer-backdrop" onClick={closeViewer}>
+          <div
+            className="glass-panel rag-viewer"
+            dir={uiLang === 'ar' ? 'rtl' : 'ltr'}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rag-summary-viewer-title"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="rag-viewer-head">
+              <div className="rag-viewer-title" title={selected?.name}>
+                <FileText size={18} />
+                <div>
+                  <span>{selected?.name}</span>
+                  <h3 id="rag-summary-viewer-title">
+                    {summary.kind === 'overview' ? t('نظرة سريعة', 'Quick overview') : t('ملخص كامل', 'Full summary')}
+                  </h3>
+                </div>
+              </div>
+
+              <div className="rag-viewer-tools">
+                <div className="rag-export-wrap">
+                  <button
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={exporting}
+                    aria-haspopup="menu"
+                    aria-expanded={exportOpen}
+                    onClick={() => setExportOpen((open) => !open)}
+                  >
+                    {exporting ? <Loader2 size={16} className="spin" /> : <Download size={16} />}
+                    {t('تصدير', 'Export')}
+                    <ChevronDown size={14} />
+                  </button>
+                  {exportOpen && (
+                    <>
+                      <button
+                        type="button"
+                        className="rag-export-dismiss"
+                        aria-label={t('إغلاق خيارات التصدير', 'Close export options')}
+                        onClick={() => setExportOpen(false)}
+                      />
+                      <div className="rag-export-menu" role="menu">
+                        <button type="button" role="menuitem" onClick={() => handleExport('pdf')}>PDF</button>
+                        <button type="button" role="menuitem" onClick={() => handleExport('docx')}>Word</button>
+                      </div>
+                    </>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={closeViewer}
+                  className="btn btn-secondary rag-modal-x"
+                  aria-label={t('إغلاق', 'Close')}
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+
+            {statusError && status && <div className="rag-status error">{status}</div>}
+
+            {summary.truncated && (
+              <p className="rag-scope-note rag-viewer-scope">
+                {t(
+                  `هذا ملخص لأوّل ${summary.source_chunks} مقطعًا من المستند، لا للمستند كاملًا.`,
+                  `This summarises the first ${summary.source_chunks} chunks of the document, not all of it.`,
+                )}
+              </p>
+            )}
+
+            <div className="markdown-body rag-viewer-body">
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                {summary.text || t('(ملخص فارغ)', '(empty summary)')}
+              </ReactMarkdown>
+            </div>
+
+            {summary.model && (
+              <p className="rag-scope-note rag-viewer-model">
+                {t('كُتب بواسطة', 'Written by')} {summary.model}
+              </p>
+            )}
+          </div>
+        </div>,
+        document.body,
+      )}
+    </>
   );
 }
 

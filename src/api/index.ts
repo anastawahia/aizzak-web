@@ -18,6 +18,7 @@ import type {
   Workspace,
   WorkspaceAgent,
 } from './models';
+import type { components } from './schema';
 
 export { API_BASE_URL };
 export type * from './models';
@@ -77,6 +78,13 @@ export async function logoutCurrentSession(): Promise<void> {
 /** Server-observed activity signal; the server owns the online window. */
 export async function recordSessionHeartbeat() {
   return request('/api/v1/me/heartbeat', 'post');
+}
+
+export type MeContext = components['schemas']['MeContextOut'];
+
+/** Authoritative roles and permissions for the signed-in user. */
+export async function getMeContext(): Promise<MeContext> {
+  return request('/api/v1/me/context', 'get');
 }
 
 export async function getWorkspace(): Promise<Workspace> {

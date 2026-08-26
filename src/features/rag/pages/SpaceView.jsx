@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { FolderOpen, Loader2, MessagesSquare, X, Zap } from 'lucide-react';
+import { FileText, FolderOpen, Loader2, MessagesSquare, X, Zap } from 'lucide-react';
 import { useSettings } from '../../../contexts/SettingsContext';
 import { useAuth } from '../../../contexts/AuthContext';
 import AppHeader from '../../../components/AppHeader';
@@ -40,6 +40,7 @@ export default function SpaceView() {
   const [totalTokens, setTotalTokens] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [openPanel, setOpenPanel] = useState(null);
   // One auto-create per empty space, not one per render: the effect below
   // fires again while the POST is still open, and without this the first visit
   // to an empty space would mint two threads.
@@ -146,6 +147,7 @@ export default function SpaceView() {
   }, [findSpace, spaceId, refreshPins]);
 
   const selectConversation = useCallback((id) => {
+    setOpenPanel(null);
     navigate(`/rag/s/${spaceId}/${id}`);
   }, [navigate, spaceId]);
 
@@ -220,6 +222,30 @@ export default function SpaceView() {
           </>
         )}
         counter={<div className="rag-token-counter"><Zap size={15} /><span>{totalTokens}</span></div>}
+        leading={(
+          <>
+            <button
+              type="button"
+              className="btn btn-secondary rag-menu-btn"
+              onClick={() => setOpenPanel('conversations')}
+              aria-label={t('فتح المحادثات', 'Open conversations')}
+              aria-expanded={openPanel === 'conversations'}
+              title={t('المحادثات', 'Conversations')}
+            >
+              <MessagesSquare size={18} />
+            </button>
+            <button
+              type="button"
+              className="btn btn-secondary rag-files-btn"
+              onClick={() => setOpenPanel('files')}
+              aria-label={t('فتح الملفات', 'Open files')}
+              aria-expanded={openPanel === 'files'}
+              title={t('الملفات', 'Files')}
+            >
+              <FileText size={18} />
+            </button>
+          </>
+        )}
       />
       {error && (
         <div role="alert" className="rag-error-banner">
@@ -233,6 +259,15 @@ export default function SpaceView() {
           first (right column), then the chat, then the conversations (left) —
           §0.3. In English the whole screen mirrors, as every other screen here
           already does. */}
+      {openPanel && (
+        <button
+          type="button"
+          className="rag-sidebar-backdrop"
+          onClick={() => setOpenPanel(null)}
+          aria-label={t('إغلاق اللوحة', 'Close panel')}
+        />
+      )}
+
       <main className="rag-workspace rag-feature-workspace">
         <WorkspaceFiles
           spaceId={spaceId}
@@ -242,6 +277,8 @@ export default function SpaceView() {
           conversationId={conversationId}
           pinnedFileIds={pinnedFileIds}
           onPinsChanged={refreshPins}
+          open={openPanel === 'files'}
+          onClose={() => setOpenPanel(null)}
         />
 
         {conversationId
@@ -268,6 +305,8 @@ export default function SpaceView() {
           onDeleted={conversationDeleted}
           onConversationChanged={setConversation}
           onError={setError}
+          open={openPanel === 'conversations'}
+          onClose={() => setOpenPanel(null)}
         />
       </main>
     </div>

@@ -34,6 +34,8 @@ export default function ConversationsPanel({
   onDeleted,
   onConversationChanged,
   onError,
+  open = false,
+  onClose,
 }) {
   const { t } = useSettings();
   const [creating, setCreating] = useState(false);
@@ -91,7 +93,10 @@ export default function ConversationsPanel({
   };
 
   return (
-    <aside className="glass-panel rag-side-panel rag-conv-panel rag-conv-panel-static">
+    <aside className={`glass-panel rag-side-panel rag-conv-panel rag-conv-panel-static${open ? ' open' : ''}`}>
+      <button type="button" className="btn btn-secondary rag-sidebar-close" onClick={onClose} aria-label={t('إغلاق المحادثات', 'Close conversations')}>
+        <X size={17} />
+      </button>
       {creating ? (
         <form onSubmit={create} className="rag-create-form">
           <label className="input-label rag-label-sm">{t('اسم المحادثة', 'Conversation name')}</label>

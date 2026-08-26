@@ -38,7 +38,7 @@ const toDisplayMessage = (message) => ({
  */
 export default function RagConversation({ conversationId, onLoaded, onTokens, onMissing, onError }) {
   const { t } = useSettings();
-  const bottomRef = useRef(null);
+  const scrollRef = useRef(null);
   const requestVersion = useRef(0);
   const [conversation, setConversation] = useState(null);
   const [messages, setMessages] = useState([]);
@@ -78,7 +78,17 @@ export default function RagConversation({ conversationId, onLoaded, onTokens, on
 
   useEffect(() => { void loadConversation(); }, [loadConversation]);
 
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages, sending]);
+  // Keep auto-scroll scoped to the transcript. `scrollIntoView` also scrolls
+  // ancestor containers, which made the whole three-column page jump whenever
+  // a streamed chunk arrived or a conversation was opened.
+  useEffect(() => {
+    const transcript = scrollRef.current;
+    if (!transcript) return;
+    transcript.scrollTo({
+      top: transcript.scrollHeight,
+      behavior: sending ? 'smooth' : 'auto',
+    });
+  }, [messages, sending]);
 
   // The header's counter lives one level up, so the total is pushed rather
   // than recomputed there — `messages` is this column's state and nothing
@@ -143,7 +153,7 @@ export default function RagConversation({ conversationId, onLoaded, onTokens, on
 
   return (
     <section className="glass-panel rag-chat-panel active">
-      <div className="rag-chat-scroll">
+      <div ref={scrollRef} className="rag-chat-scroll">
         {!conversation && <div className="rag-chat-empty"><Loader2 className="spin" size={28} /></div>}
         {conversation && messages.length === 0 && (
           <div className="rag-chat-empty">
@@ -159,7 +169,6 @@ export default function RagConversation({ conversationId, onLoaded, onTokens, on
           />
         ))}
         {sending && <div className="rag-thinking"><Loader2 size={16} className="spin" /> {t('يفكّر...', 'Thinking...')}</div>}
-        <div ref={bottomRef} />
       </div>
       <ChatComposer
         value={text}

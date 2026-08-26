@@ -35,16 +35,20 @@ export const RAG_CAPABILITIES: Record<string, BackendCapability> = {
   // the content type never change, so the extension is a claim that has to
   // stay true. Nothing is re-indexed: knowledge keys on file_id, not on names.
   'BE-RAG-006': { id: 'BE-RAG-006', status: 'available', descriptionAr: 'إعادة تسمية الملف متاحة؛ الامتداد ثابت لأن البايتات لا تتغيّر.', descriptionEn: 'File renaming is available; the extension is fixed because the bytes never change.' },
-  // Delivered: POST /api/v1/knowledge/reindex. A rebuild never resets a
-  // document — it registers a NEW one over the same file and DESTROYS the old
-  // one first, because Qdrant point ids derive from the document id and two
-  // live documents would answer every search twice. The stated cost: the file
-  // is unsearchable until the job finishes.
-  'BE-RAG-007': { id: 'BE-RAG-007', status: 'available', descriptionAr: 'إعادة الفهرسة اليدوية متاحة؛ يُبنى الفهرس من جديد فلا يُجيب الملف حتى تنتهي المهمة.', descriptionEn: 'Manual re-indexing is available; the index is rebuilt from scratch, so the file answers nothing until the job finishes.' },
-  // Delivered: GET + POST .../reindex/{id}[/cancel]. No progress is stored
-  // anywhere — every number is derived from the documents themselves, so it
-  // cannot drift from the corpus. Cancelling claims only the documents a
-  // worker has not started; one already indexing keeps its outcome.
+  // Delivered: POST /api/v1/knowledge/documents (first indexing) and POST
+  // /api/v1/knowledge/reindex (the rebuild behind a failed document's retry).
+  // Indexing is REQUESTED, never automatic: completing an upload registers
+  // nothing, so a file is bytes in storage until someone presses the button.
+  // A rebuild never resets a document — it registers a NEW one over the same
+  // file and DESTROYS the old one first, because Qdrant point ids derive from
+  // the document id and two live documents would answer every search twice.
+  'BE-RAG-007': { id: 'BE-RAG-007', status: 'available', descriptionAr: 'الفهرسة يدوية بالكامل: الرفع لا يفهرس، وزر الفهرسة بجانب الملف هو ما يبدأها.', descriptionEn: 'Indexing is fully manual: uploading indexes nothing, and the index button beside a file is what starts it.' },
+  // Delivered: GET + POST .../reindex/{id}[/cancel]. Reachable from the panel
+  // only through a failed document's retry, since the re-index button went
+  // away with automatic indexing. No progress is stored anywhere — every
+  // number is derived from the documents themselves, so it cannot drift from
+  // the corpus. Cancelling claims only the documents a worker has not
+  // started; one already indexing keeps its outcome.
   'BE-RAG-008': { id: 'BE-RAG-008', status: 'available', descriptionAr: 'تقدّم المهمة وإلغاؤها متاحان؛ التقدّم مقروءٌ من حالات المستندات لا من عدّاد مخزَّن.', descriptionEn: 'Job progress and cancellation are available; progress is read from the documents, not from a stored counter.' },
   // Delivered: POST /api/v1/knowledge/documents/{id}/summary. There is no
   // `force` flag — reading the stored summary is the GET on the same path, so

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ArrowLeft,
@@ -25,6 +25,7 @@ const AGENT_PRESENTATION = {
     href: '/rag',
     titleAr: 'وكيل المعرفة والبيانات',
     descriptionAr: 'اسأل ملفاتك وبيانات مساحة العمل واحصل على إجابات موثوقة من محتواها.',
+    recommended: true,
   },
   file_editing_agent: {
     icon: FileEdit,
@@ -53,11 +54,47 @@ const AGENT_PRESENTATION = {
   },
 };
 
+const AGENT_ORDER = [
+  'rag_agent',
+  'file_editing_agent',
+  'data_analysis_agent',
+  'image_agent',
+  'video_agent',
+];
+
 function agentPresentation(key) {
   return AGENT_PRESENTATION[key] || {
     icon: Bot,
     color: '#60a5fa',
   };
+}
+
+function sortAgents(agents) {
+  const order = new Map(AGENT_ORDER.map((key, index) => [key, index]));
+  return [...agents].sort((a, b) => (
+    (order.get(a.key) ?? AGENT_ORDER.length) - (order.get(b.key) ?? AGENT_ORDER.length)
+  ));
+}
+
+function formatCapability(capability, lang) {
+  const words = capability.replaceAll('_', ' ').replaceAll('.', ' ');
+  if (lang === 'ar') {
+    const labels = {
+      chat: 'محادثة ذكية',
+      retrieval: 'استرجاع المعرفة',
+      citations: 'إجابات موثقة',
+      files: 'التعامل مع الملفات',
+      file_search: 'بحث في الملفات',
+      document_search: 'بحث في المستندات',
+      file_editing: 'تعديل الملفات',
+      data_analysis: 'تحليل البيانات',
+      image_generation: 'توليد الصور',
+      video_generation: 'توليد الفيديو',
+    };
+    return labels[capability] || words;
+  }
+
+  return words.replace(/\b\w/g, (letter) => letter.toUpperCase());
 }
 
 function getAgentLoadErrorKind(loadError) {
@@ -68,13 +105,47 @@ function getAgentLoadErrorKind(loadError) {
   return 'server';
 }
 
+function suggestAgentKey(query, agents) {
+  const value = query.trim().toLowerCase();
+  if (!value) return '';
+
+  const keywordGroups = [
+    ['image_agent', /\b(image|images|picture|visual|design)\b|صور|صورة|تصميم|مرئي/],
+    ['video_agent', /\b(video|clip|movie|animation)\b|فيديو|مقطع|تحريك/],
+    ['data_analysis_agent', /\b(data|analysis|analyze|spreadsheet|csv|report)\b|بيانات|تحليل|جدول|تقرير/],
+    ['file_editing_agent', /\b(edit|write|draft|file|document|content)\b|تعديل|تحرير|كتابة|ملف|مستند|محتوى/],
+    ['rag_agent', /\b(search|knowledge|question|answer|research|citation)\b|بحث|معرفة|سؤال|إجابة|مصدر|استشهاد/],
+  ];
+
+  const keywordMatch = keywordGroups.find(([, pattern]) => pattern.test(value));
+  if (keywordMatch && agents.some((agent) => agent.key === keywordMatch[0])) {
+    return keywordMatch[0];
+  }
+
+  const textMatch = agents.find((agent) => (
+    [agent.name, agent.description, ...(agent.capabilities || [])]
+      .join(' ')
+      .toLowerCase()
+      .includes(value)
+  ));
+  return textMatch?.key
+    || agents.find((agent) => agent.key === 'rag_agent')?.key
+    || agents[0]?.key
+    || '';
+}
+
 export default function Workspace() {
   const [agents, setAgents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [taskQuery, setTaskQuery] = useState('');
+  const [suggestedAgentKey, setSuggestedAgentKey] = useState('');
+  const taskInputRef = useRef(null);
   const navigate = useNavigate();
   const { t, lang } = useSettings();
   const DirectionArrow = lang === 'ar' ? ArrowLeft : ArrowRight;
+  const sortedAgents = sortAgents(agents);
+  const availableAgentCount = sortedAgents.filter((agent) => Boolean(agentPresentation(agent.key).href)).length;
   const errorMessage = error === 'unauthorized'
     ? t(
       'تعذر التحقق من جلسة الدخول مع الخادم. أعد تسجيل الدخول ثم حاول مجدداً.',
@@ -128,6 +199,26 @@ export default function Workspace() {
     };
   }, []);
 
+  const handleTaskSubmit = (event) => {
+    event.preventDefault();
+    const suggestion = suggestAgentKey(taskQuery, sortedAgents);
+    setSuggestedAgentKey(suggestion);
+
+    if (!taskQuery.trim()) {
+      taskInputRef.current?.focus();
+      return;
+    }
+
+    if (suggestion) {
+      requestAnimationFrame(() => {
+        document.getElementById(`workspace-agent-${suggestion}`)?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'center',
+        });
+      });
+    }
+  };
+
   return (
     <div className="workspace-page">
       <AppHeader
@@ -136,18 +227,45 @@ export default function Workspace() {
       />
 
       <main className="workspace-main">
-        <section className="workspace-hero animate-fade-in">
-          <div className="workspace-eyebrow">
-            <Sparkles size={16} />
-            <span>{t('مساحة عمل AIZZAK', 'AIZZAK Workspace')}</span>
-          </div>
-          <h2>{t('ماذا تريد أن تنجز اليوم؟', 'What do you want to accomplish today?')}</h2>
-          <p>
-            {t(
-              'اختر الوكيل الأنسب لمهمتك، وكل وكيل سيأخذك إلى مساحة عمل مخصصة.',
-              'Choose the right agent for your task. Each one opens a workspace built for its job.',
+        <section className="workspace-intro animate-fade-in">
+          <div className="workspace-heading">
+            <div>
+              <h2>
+                {t('ابدأ مع ', 'Start with the ')}
+                <span>{t('الوكيل المناسب.', 'right agent.')}</span>
+              </h2>
+              <p>
+                {t(
+                  'اختر وكيلاً متخصصاً لمهمتك، أو صف ما تحتاج إليه ودع AIZZAK يرشدك إلى نقطة البداية.',
+                  'Choose a specialized AI agent for your task, or describe what you need and let AIZZAK guide you.',
+                )}
+              </p>
+            </div>
+            {!loading && !error && (
+              <span className="workspace-agent-count">
+                <i aria-hidden="true" />
+                {t(`${availableAgentCount} وكلاء متاحون`, `${availableAgentCount} agents available`)}
+              </span>
             )}
-          </p>
+          </div>
+
+          <form className="workspace-task-bar" onSubmit={handleTaskSubmit}>
+            <Sparkles size={20} aria-hidden="true" />
+            <input
+              ref={taskInputRef}
+              value={taskQuery}
+              onChange={(event) => {
+                setTaskQuery(event.target.value);
+                setSuggestedAgentKey('');
+              }}
+              aria-label={t('صف مهمتك', 'Describe your task')}
+              placeholder={t('صف ما تريد إنجازه...', 'Describe what you want to accomplish...')}
+            />
+            <button type="submit">
+              <span>{t('ابحث عن وكيل', 'Find an agent')}</span>
+              <DirectionArrow size={18} />
+            </button>
+          </form>
         </section>
 
         {loading ? (
@@ -164,57 +282,71 @@ export default function Workspace() {
             </button>
           </div>
         ) : (
-          <section className="workspace-agent-grid" aria-label={t('وكلاء مساحة العمل', 'Workspace agents')}>
-            {agents.map((agent, index) => {
-              const presentation = agentPresentation(agent.key);
-              const Icon = presentation.icon;
-              const available = Boolean(presentation.href);
-              const title = lang === 'ar' && presentation.titleAr
-                ? presentation.titleAr
-                : agent.name;
-              const description = lang === 'ar' && presentation.descriptionAr
-                ? presentation.descriptionAr
-                : agent.description;
+          <section className="workspace-agents" aria-labelledby="workspace-agents-title">
+            <div className="workspace-section-heading">
+              <h2 id="workspace-agents-title">{t('الوكلاء المتاحون', 'Available agents')}</h2>
+              <span>{t('اختر بطاقة لفتح الوكيل', 'Select a card to open the agent')}</span>
+            </div>
 
-              return (
-                <article
-                  key={agent.key}
-                  className={`workspace-agent-card glass-panel animate-fade-in${available ? ' is-available' : ''}`}
-                  style={{ '--agent-color': presentation.color, animationDelay: `${index * 55}ms` }}
-                >
-                  <div className="workspace-agent-card-top">
-                    <div className="workspace-agent-icon">
-                      <Icon size={26} />
-                    </div>
-                    <span className={`workspace-agent-status${available ? ' is-ready' : ''}`}>
-                      {available ? t('متاح', 'Available') : t('قريباً', 'Coming soon')}
-                    </span>
-                  </div>
+            <div className="workspace-agent-grid">
+              {sortedAgents.map((agent, index) => {
+                const presentation = agentPresentation(agent.key);
+                const Icon = presentation.icon;
+                const available = Boolean(presentation.href);
+                const featured = agent.key === 'rag_agent';
+                const title = lang === 'ar' && presentation.titleAr
+                  ? presentation.titleAr
+                  : agent.name;
+                const description = lang === 'ar' && presentation.descriptionAr
+                  ? presentation.descriptionAr
+                  : agent.description;
 
-                  <div className="workspace-agent-copy">
-                    <h3>{title}</h3>
-                    <p>{description}</p>
-                  </div>
-
-                  <div className="workspace-agent-capabilities">
-                    {agent.capabilities.slice(0, 3).map((capability) => (
-                      <span key={capability}>{capability.replaceAll('_', ' ')}</span>
-                    ))}
-                  </div>
-
+                return (
                   <button
-                    className={`workspace-agent-action${available ? '' : ' is-disabled'}`}
+                    key={agent.key}
+                    id={`workspace-agent-${agent.key}`}
+                    className={`workspace-agent-card animate-fade-in${available ? ' is-available' : ''}${featured ? ' is-featured' : ''}${suggestedAgentKey === agent.key ? ' is-suggested' : ''}`}
+                    style={{ '--agent-color': presentation.color, animationDelay: `${index * 55}ms` }}
                     type="button"
                     disabled={!available}
                     onClick={() => available && navigate(presentation.href)}
-                    aria-label={available ? t(`فتح ${title}`, `Open ${title}`) : undefined}
+                    aria-label={available
+                      ? t(`فتح ${title}`, `Open ${title}`)
+                      : t(`${title}، قريباً`, `${title}, coming soon`)}
                   >
-                    <span>{available ? t('فتح مساحة الوكيل', 'Open agent workspace') : t('قيد التطوير', 'In development')}</span>
-                    {available && <DirectionArrow size={18} />}
+                    <div className="workspace-agent-card-top">
+                      <div className="workspace-agent-icon">
+                        <Icon size={22} />
+                      </div>
+                      {presentation.recommended && (
+                        <span className="workspace-agent-status is-recommended">
+                          <Sparkles size={11} />
+                          <span>{t('ابدأ من هنا', 'Start here')}</span>
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="workspace-agent-copy">
+                      <h3>{title}</h3>
+                      <p>{description}</p>
+                    </div>
+
+                    <div className="workspace-agent-footer">
+                      <span>
+                        {available
+                          ? agent.capabilities.slice(0, 2).map((capability) => formatCapability(capability, lang)).join(' · ')
+                          : t('قريباً', 'Coming soon')}
+                      </span>
+                      {available && (
+                        <span className="workspace-open-agent" aria-hidden="true">
+                          <DirectionArrow size={16} />
+                        </span>
+                      )}
+                    </div>
                   </button>
-                </article>
-              );
-            })}
+                );
+              })}
+            </div>
           </section>
         )}
 

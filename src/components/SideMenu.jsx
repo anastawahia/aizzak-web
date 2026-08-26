@@ -65,7 +65,7 @@ function passwordStrength(pw) {
 }
 
 export default function SideMenu({ onClose }) {
-  const { currentUser, dbUser, logout, updateUsername, updatePhoto, deleteAccount, getGmailAuthUrl, getGmailStatus, disconnectGmail } = useAuth();
+  const { currentUser, dbUser, isPlatformAdmin, logout, updateUsername, updatePhoto, deleteAccount, getGmailAuthUrl, getGmailStatus, disconnectGmail } = useAuth();
   const { lang, setLang, theme, setTheme, t, defaultModel, setDefaultModel, fontScale, setFontScale } = useSettings();
   const navigate = useNavigate();
 
@@ -407,7 +407,7 @@ export default function SideMenu({ onClose }) {
                       {currentUser?.emailVerified && <BadgeCheck size={14} color="var(--success-color)" style={{ flexShrink: 0 }} />}
                     </div>
                     <p style={{ color: 'var(--text-secondary)', fontSize: '0.75rem', marginTop: '0.15rem' }}>
-                      {dbUser?.is_admin ? t('مدير النظام', 'System Admin') : t('مستخدم', 'User')}
+                      {isPlatformAdmin ? t('مدير النظام', 'System Admin') : t('مستخدم', 'User')}
                     </p>
                   </div>
                 </div>
@@ -534,14 +534,14 @@ export default function SideMenu({ onClose }) {
               </div>
 
               {/* Admin link */}
-              {dbUser?.is_admin && (
+              {isPlatformAdmin && (
                 <button onClick={() => { onClose(); navigate('/admin'); }} className="btn btn-secondary" style={{ width: '100%', color: '#a78bfa', borderColor: '#a78bfa' }}>
                   <Shield size={16} /> {t('لوحة الإدارة', 'Admin Panel')}
                 </button>
               )}
 
               {/* ── Delete Account ── */}
-              {!dbUser?.is_admin && (
+              {!isPlatformAdmin && (
                 <div>
                   <SectionLabel>{t('منطقة الخطر', 'Danger Zone')}</SectionLabel>
                   <div style={{ border: '1px solid var(--danger-color)', borderRadius: 'var(--radius-md)', overflow: 'hidden' }}>

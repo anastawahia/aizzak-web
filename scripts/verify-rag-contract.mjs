@@ -167,12 +167,23 @@ requireParameter(operation('/api/v1/files/{file_id}/complete', 'post'), 'file_id
 // larger set on one side and pairs nothing new, hiding the drift.
 requireParameter(operation('/api/v1/knowledge/documents', 'get'), 'space_id', 'query');
 
-// BE-RAG-007/008. The re-index control writes through the POST and then POLLS
-// the GET; without the GET the UI would start a destructive rebuild it cannot
-// then report on, which is worse than not offering the button. `document_ids`
-// is checked because the route takes DOCUMENT ids, not file ids — sending the
-// wrong ones would 404 after the confirmation, having destroyed nothing but
-// having promised something. The progress fields are checked too: a job whose
+// Manual indexing. This route is the ONLY thing that starts ingestion —
+// completing an upload registers nothing — so losing it would not degrade a
+// feature, it would make every newly uploaded file permanently unsearchable
+// while the panel kept offering an index button that 405s. `file_id` is
+// checked because this is the one knowledge route keyed on a FILE rather than
+// a document: renamed on the server, it would still type-check here (both are
+// strings) and 422 on the first press.
+requireBodyProperty(operation('/api/v1/knowledge/documents', 'post'), 'file_id');
+
+// BE-RAG-007/008. Reached from the panel only as a failed document's retry —
+// the re-index button went away with automatic indexing. The control writes
+// through the POST and then POLLS the GET; without the GET the UI would start
+// a rebuild it cannot then report on, which is worse than not offering the
+// button. `document_ids` is checked because the route takes DOCUMENT ids, not
+// file ids — sending the wrong ones would 404 after the press, having
+// destroyed nothing but having promised something. The progress fields are
+// checked too: a job whose
 // `status`/`percent`/`items` went missing would render as a permanently blank
 // panel over work that is really running.
 const reindexStart = operation('/api/v1/knowledge/reindex', 'post');

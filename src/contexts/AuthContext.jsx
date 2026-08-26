@@ -16,6 +16,7 @@ import {
   disconnectGmail as disconnectGmailConnection,
   getGmailAuthUrl as createGmailAuthUrl,
   getGmailStatus as fetchGmailStatus,
+  getMeContext,
   logoutCurrentSession,
   patchWorkspace,
   recordSessionHeartbeat,
@@ -32,6 +33,7 @@ export function useAuth() {
 export function AuthProvider({ children }) {
   const [currentUser, setCurrentUser] = useState(null);
   const [dbUser, setDbUser] = useState(null);
+  const [permissions, setPermissions] = useState([]);
   const [isDisabled, setIsDisabled] = useState(false);
   const [loading, setLoading] = useState(true);
   const [, setProfileRevision] = useState(0);
@@ -140,6 +142,7 @@ export function AuthProvider({ children }) {
     }
     setIsDisabled(false);
     setDbUser(null);
+    setPermissions([]);
     // Delete unverified Firebase accounts on logout — same as Android
     if (user && !user.emailVerified) {
       user.delete().catch(e => console.warn('[Auth] delete unverified user:', e?.message));
@@ -156,6 +159,8 @@ export function AuthProvider({ children }) {
         if (ageMinutes > 10) {
           try { await user.delete(); } catch (e) { console.warn('[Auth] could not delete stale account:', e?.message); }
           setCurrentUser(null);
+          setDbUser(null);
+          setPermissions([]);
           setIsDisabled(false);
           setLoading(false);
           return;
@@ -166,19 +171,29 @@ export function AuthProvider({ children }) {
 
       if (!user || !user.emailVerified) {
         setDbUser(null);
+        setPermissions([]);
         setIsDisabled(false);
         setLoading(false);
         return;
       }
 
       try {
-        const backendUser = await syncUser(user.uid, user.email || '', null);
+        const [backendUser, accessContext] = await Promise.all([
+          syncUser(user.uid, user.email || '', null),
+          getMeContext().catch((error) => {
+            // Failing closed keeps administrative UI hidden when the
+            // authoritative permission context cannot be verified.
+            console.warn('[Auth] permission context unavailable:', error?.message);
+            return null;
+          }),
+        ]);
         const hydrated = {
           ...backendUser,
           username: backendUser.username || user.displayName || user.email?.split('@')[0] || '',
           photo_url: user.photoURL || backendUser.photo_url,
         };
         setDbUser(hydrated);
+        setPermissions(accessContext?.permissions || []);
         setIsDisabled(hydrated.is_disabled);
       } catch (error) {
         // Keep Firebase-authenticated navigation usable while the API reports its
@@ -194,6 +209,7 @@ export function AuthProvider({ children }) {
           is_disabled: false,
           created_at: user.metadata?.creationTime || new Date().toISOString(),
         });
+        setPermissions([]);
         setIsDisabled(false);
       } finally {
         setLoading(false);
@@ -249,6 +265,8 @@ export function AuthProvider({ children }) {
   const value = {
     currentUser,
     dbUser,
+    permissions,
+    isPlatformAdmin: permissions.includes('platform:admin'),
     isDisabled,
     setIsDisabled,
     signup,

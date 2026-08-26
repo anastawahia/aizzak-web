@@ -94,16 +94,40 @@ export async function deleteRagFile(fileId: string): Promise<void> {
 }
 
 /**
+ * Index an uploaded file — **the only thing that starts ingestion.**
+ *
+ * Uploading used to be enough: the server registered a knowledge document for
+ * every completed upload and a worker indexed it straight away. It no longer
+ * does. So a file nobody indexes is a file the agent cannot answer from, and
+ * this call is what a user's "فهرسة" press becomes.
+ *
+ * The argument is a FILE id, not a document id, and that is the whole
+ * difference from `reindexRagDocuments` below: there is no document yet, this
+ * call is what creates one. The server refuses a file whose upload has not
+ * completed (404) and a file that already has a document (409) — both stay the
+ * server's judgement rather than the panel's, which is why the button can be
+ * shown on the strength of what the listing knows.
+ */
+export async function indexRagFile(fileId: string): Promise<KnowledgeDocument> {
+  return request('/api/v1/knowledge/documents', 'post', {
+    body: { file_id: fileId },
+  });
+}
+
+/**
  * Rebuild the index for one or more documents (BE-RAG-007).
  *
  * The argument is DOCUMENT ids, not file ids, because a rebuild is an
  * operation on the knowledge document a file produced — a file that never
- * indexed has none, and there is nothing to rebuild. `WorkspaceKnowledgeFile`
- * already carries that document from the join, so the caller has the id.
+ * indexed has none, and `indexRagFile` above is what such a file needs.
+ * `WorkspaceKnowledgeFile` already carries that document from the join, so the
+ * caller has the id.
  *
  * The server destroys each old document before registering its replacement,
- * so **the file stops answering searches until the job finishes**. That cost
- * is the reason the control confirms first rather than firing on one click.
+ * so **the file stops answering searches until the job finishes**. Since the
+ * re-index button was removed, the one path that still reaches this is a
+ * RETRY of a document whose indexing failed — where there is no working index
+ * to lose, which is exactly why that retry needs no confirmation.
  */
 export async function reindexRagDocuments(documentIds: string[]): Promise<RagReindexJob> {
   return request('/api/v1/knowledge/reindex', 'post', {

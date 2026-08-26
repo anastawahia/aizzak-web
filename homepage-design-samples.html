@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f4f7fb" />
+  <title>AIZZAK — Practical Homepage Concepts</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --blue: #1677e8;
+      --ink: #182235;
+      --muted: #69758b;
+      --border: #dfe5ee;
+      --page: #f4f7fb;
+      --shadow: 0 10px 30px rgba(32, 52, 84, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { min-width: 320px; margin: 0; overflow-x: hidden; color: var(--ink); background: var(--page); }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    svg { display: block; }
+    .svg-library { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+    /* Prototype control — outside the application frame. */
+    .concept-switcher {
+      position: sticky;
+      z-index: 1000;
+      top: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-height: 64px;
+      padding: 9px max(18px, calc((100vw - 1200px) / 2));
+      border-bottom: 1px solid #dce3ec;
+      background: rgba(249, 251, 254, 0.94);
+      box-shadow: 0 8px 24px rgba(31, 49, 78, 0.06);
+      backdrop-filter: blur(16px);
+    }
+    .switcher-label { display: flex; align-items: center; gap: 10px; min-width: 190px; }
+    .switcher-label img { width: 40px; height: 40px; border-radius: 12px; object-fit: cover; }
+    .switcher-label strong { display: block; font-size: 0.86rem; }
+    .switcher-label span { display: block; margin-top: 2px; color: #7b879a; font-size: 0.68rem; }
+    .switcher-tabs { display: flex; gap: 5px; padding: 4px; border: 1px solid #dfe5ed; border-radius: 12px; background: #eef2f7; }
+    .switcher-tabs button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 9px; color: #68758a; background: transparent; font-size: 0.77rem; font-weight: 700; transition: 160ms ease; }
+    .switcher-tabs button:hover { color: #24324a; }
+    .switcher-tabs button.is-active { color: #105fbf; background: #fff; box-shadow: 0 3px 10px rgba(35, 56, 89, 0.1); }
+
+    .concept { display: none; min-height: calc(100vh - 64px); }
+    .concept.is-active { display: block; animation: concept-in 250ms ease both; }
+    @keyframes concept-in { from { opacity: 0; transform: translateY(4px); } }
+
+    /* Shared app architecture: shell + AppHeader-like header + main + AppFooter-like footer. */
+    .app-shell { width: min(1200px, calc(100% - 32px)); min-height: calc(100vh - 64px); margin-inline: auto; padding: 10px 0 24px; }
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      min-height: 82px;
+      padding: 12px 16px;
+      border: 1px solid var(--header-border, var(--border));
+      border-radius: var(--header-radius, 18px);
+      background: var(--header-bg, rgba(255,255,255,0.92));
+      box-shadow: var(--header-shadow, var(--shadow));
+      backdrop-filter: blur(14px);
+    }
+    .app-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .app-logo { width: 54px; height: 54px; flex: 0 0 auto; border-radius: 50%; object-fit: cover; box-shadow: 0 5px 18px rgba(33, 111, 213, 0.18); }
+    .app-brand h1 { margin: 0; font-size: 1.26rem; letter-spacing: 0.04em; line-height: 1.1; }
+    .app-brand p { margin: 4px 0 0; overflow: hidden; color: var(--muted); font-size: 0.78rem; text-overflow: ellipsis; white-space: nowrap; }
+    .header-actions { display: flex; align-items: center; gap: 7px; }
+    .icon-button { display: grid; width: 40px; height: 40px; place-items: center; border: 0; border-radius: 50%; color: #67748a; background: transparent; transition: 150ms ease; }
+    .icon-button:hover { color: var(--blue); background: rgba(22,119,232,0.09); }
+    .avatar { display: grid; width: 44px; height: 44px; margin-left: 2px; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #177ce8, #6d57e9); font-size: 0.8rem; font-weight: 800; box-shadow: 0 6px 18px rgba(56, 79, 172, 0.2); }
+
+    .app-main { padding: 42px 2px 0; }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 24px; }
+    .page-heading h2 { margin: 0; font-size: clamp(1.85rem, 3vw, 2.65rem); letter-spacing: -0.04em; line-height: 1.1; }
+    .page-heading p { max-width: 580px; margin: 10px 0 0; color: var(--muted); font-size: 0.94rem; line-height: 1.7; }
+    .available-count { display: inline-flex; align-items: center; gap: 7px; flex: 0 0 auto; padding: 8px 11px; border: 1px solid #dfe7e3; border-radius: 999px; color: #34715c; background: #f2faf7; font-size: 0.72rem; font-weight: 750; }
+    .available-count i { width: 7px; height: 7px; border-radius: 50%; background: #22b47d; box-shadow: 0 0 0 4px rgba(34,180,125,0.1); }
+
+    .task-bar { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 58px; margin-bottom: 30px; padding: 8px 8px 8px 16px; border: 1px solid var(--task-border, var(--border)); border-radius: var(--task-radius, 16px); background: #fff; box-shadow: var(--task-shadow, 0 8px 24px rgba(31,53,88,0.06)); }
+    .task-bar > .icon { flex: 0 0 auto; color: var(--blue); }
+    .task-bar input { min-width: 0; flex: 1; border: 0; outline: 0; color: var(--ink); background: transparent; }
+    .task-bar input::placeholder { color: #929bad; }
+    .task-bar button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 0 16px; border: 0; border-radius: 11px; color: #fff; background: var(--blue); font-size: 0.79rem; font-weight: 750; }
+
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 15px; }
+    .section-head h3 { margin: 0; font-size: 1rem; }
+    .section-head span { color: var(--muted); font-size: 0.74rem; }
+    .agent-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--grid-gap, 14px); }
+    .agent-card {
+      position: relative;
+      display: flex;
+      height: var(--card-height, 220px);
+      flex-direction: column;
+      overflow: hidden;
+      padding: var(--card-padding, 18px);
+      border: 1px solid var(--card-border, var(--border));
+      border-radius: var(--card-radius, 16px);
+      color: var(--ink);
+      background: var(--card-bg, #fff);
+      box-shadow: var(--card-shadow, 0 6px 20px rgba(27, 48, 82, 0.05));
+      text-decoration: none;
+      transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease, background 160ms ease;
+    }
+    .agent-card:hover { z-index: 2; transform: translateY(-4px); border-color: var(--agent-color); box-shadow: 0 14px 30px rgba(31, 53, 88, 0.12); }
+    .agent-card:focus-visible { z-index: 2; outline: 3px solid rgba(22,119,232,0.22); outline-offset: 3px; }
+    .agent-card.is-rag { border-color: var(--rag-border, #b8d8fa); background: var(--rag-bg, linear-gradient(180deg, #f8fcff, #fff)); }
+    .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .agent-icon { display: grid; width: 42px; height: 42px; flex: 0 0 auto; place-items: center; border-radius: 12px; color: var(--agent-color); background: color-mix(in srgb, var(--agent-color) 11%, white); }
+    .agent-icon .icon { width: 21px; height: 21px; }
+    .recommended { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border-radius: 999px; color: #0f5fc2; background: #eaf4ff; font-size: 0.61rem; font-weight: 800; white-space: nowrap; }
+    .agent-card h4 { margin: 22px 0 6px; font-size: 0.94rem; line-height: 1.3; }
+    .agent-card p { display: -webkit-box; margin: 0; overflow: hidden; color: var(--muted); font-size: 0.75rem; line-height: 1.55; -webkit-box-orient: vertical; -webkit-line-clamp: 3; }
+    .card-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: auto; padding-top: 12px; color: #7c8799; font-size: 0.67rem; font-weight: 650; }
+    .open-agent { display: grid; width: 30px; height: 30px; place-items: center; border-radius: 9px; color: var(--agent-color); background: color-mix(in srgb, var(--agent-color) 10%, white); transition: 150ms ease; }
+    .open-agent .icon { width: 15px; height: 15px; }
+    .agent-card:hover .open-agent { color: #fff; background: var(--agent-color); transform: translateX(2px); }
+
+    .app-footer { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 52px; padding: 20px 2px 4px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.73rem; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; }
+    .footer-links a { color: var(--muted); text-decoration: none; }
+    .footer-links a:hover { color: var(--blue); }
+
+    /* Concept 1: clean workspace. */
+    .concept-one { background: #f4f7fb; }
+    .concept-one .app-header { --header-bg: linear-gradient(135deg, rgba(231,242,255,0.9), rgba(244,251,249,0.9)), #fff; }
+    .concept-one .app-main { padding-top: 48px; }
+    .concept-one .page-heading h2 span { color: var(--blue); }
+
+    /* Concept 2: dense dashboard. */
+    .concept-two { background: #edf2f7; --grid-gap: 10px; --card-height: 206px; --card-padding: 16px; --card-radius: 12px; --card-shadow: none; }
+    .concept-two .app-header { --header-bg: #fff; --header-shadow: 0 2px 8px rgba(33,49,76,0.04); --header-radius: 12px; }
+    .concept-two .app-main { padding-top: 28px; }
+    .dashboard-summary { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 20px; margin-bottom: 20px; padding: 22px 24px; border: 1px solid #dce3eb; border-radius: 14px; background: #fff; }
+    .dashboard-summary h2 { margin: 0; font-size: 1.5rem; letter-spacing: -0.025em; }
+    .dashboard-summary p { margin: 6px 0 0; color: var(--muted); font-size: 0.82rem; }
+    .summary-stats { display: flex; align-items: center; gap: 8px; }
+    .summary-stat { min-width: 92px; padding: 10px 12px; border: 1px solid #e2e7ee; border-radius: 10px; background: #f8fafc; }
+    .summary-stat strong { display: block; font-size: 0.96rem; }
+    .summary-stat span { color: var(--muted); font-size: 0.64rem; }
+    .concept-two .task-bar { --task-radius: 12px; --task-shadow: none; margin-bottom: 20px; }
+    .concept-two .agent-card h4 { margin-top: 18px; }
+
+    /* Concept 3: neutral and focused. */
+    .concept-three { background: #fafafa; --grid-gap: 12px; --card-height: 212px; --card-radius: 14px; --card-shadow: none; }
+    .concept-three .app-header { --header-bg: rgba(255,255,255,0.96); --header-shadow: none; --header-radius: 16px; }
+    .concept-three .app-main { padding-top: 54px; }
+    .concept-three .page-heading { align-items: center; }
+    .concept-three .page-heading h2 { font-size: clamp(1.75rem, 2.7vw, 2.3rem); }
+    .concept-three .task-bar { --task-shadow: none; max-width: 780px; }
+    .concept-three .section-head { padding-bottom: 10px; border-bottom: 1px solid #e3e6eb; }
+    .concept-three .agent-card:hover { background: #f8fbff; }
+    .concept-three .agent-card.is-rag { --rag-bg: #f5f9ff; --rag-border: #9fc8f4; }
+
+    @media (max-width: 980px) {
+      .agent-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .dashboard-summary { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 700px) {
+      .concept-switcher { align-items: stretch; flex-direction: column; gap: 7px; padding: 8px 12px; }
+      .switcher-label { display: none; }
+      .switcher-tabs { width: 100%; }
+      .switcher-tabs button { min-width: 0; flex: 1; padding-inline: 6px; font-size: 0.68rem; }
+      .app-shell { width: min(100% - 20px, 1200px); padding-top: 8px; }
+      .app-header { min-height: 66px; padding: 8px 10px; border-radius: 14px; }
+      .app-logo { width: 42px; height: 42px; }
+      .app-brand { gap: 8px; }
+      .app-brand h1 { font-size: 1rem; }
+      .app-brand p { max-width: 125px; font-size: 0.68rem; }
+      .header-actions { gap: 2px; }
+      .header-actions .icon-button:first-child { display: none; }
+      .icon-button { width: 35px; height: 35px; }
+      .avatar { width: 38px; height: 38px; }
+      .app-main, .concept-one .app-main, .concept-two .app-main, .concept-three .app-main { padding: 32px 1px 0; }
+      .page-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+      .page-heading h2 { font-size: 1.75rem; }
+      .task-bar { padding-left: 12px; }
+      .task-bar button { width: 42px; padding: 0; }
+      .task-bar button span { display: none; }
+      .agent-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .agent-card { height: 205px; padding: 15px; }
+      .agent-card h4 { margin-top: 17px; font-size: 0.88rem; }
+      .agent-card p { font-size: 0.71rem; }
+      .recommended span { display: none; }
+      .dashboard-summary { padding: 18px; }
+      .summary-stats { width: 100%; }
+      .summary-stat { min-width: 0; flex: 1; }
+      .app-footer { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (max-width: 420px) {
+      .app-brand p { max-width: 105px; }
+      .agent-grid { grid-template-columns: 1fr; }
+      .agent-card { height: 188px; }
+      .agent-card p { -webkit-line-clamp: 2; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="svg-library" aria-hidden="true">
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l-2.83 2.83A1.7 1.7 0 0 0 15 19.4 1.7 1.7 0 0 0 14 21h-4a1.7 1.7 0 0 0-1.05-1.6 1.7 1.7 0 0 0-1.88.34l-2.83-2.83A1.7 1.7 0 0 0 4.58 15 1.7 1.7 0 0 0 3 14v-4a1.7 1.7 0 0 0 1.6-1.05 1.7 1.7 0 0 0-.34-1.88l2.83-2.83A1.7 1.7 0 0 0 9 4.58 1.7 1.7 0 0 0 10 3h4a1.7 1.7 0 0 0 1.05 1.6 1.7 1.7 0 0 0 1.88-.34l2.83 2.83A1.7 1.7 0 0 0 19.42 9 1.7 1.7 0 0 0 21 10v4a1.7 1.7 0 0 0-1.6 1Z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3-1.4 4.1a5.5 5.5 0 0 1-3.5 3.5L3 12l4.1 1.4a5.5 5.5 0 0 1 3.5 3.5L12 21l1.4-4.1a5.5 5.5 0 0 1 3.5-3.5L21 12l-4.1-1.4a5.5 5.5 0 0 1-3.5-3.5L12 3Z"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/><path d="m9 15 2 2 4-4"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 19V9"/><path d="M10 19V5"/><path d="M16 19v-7"/><path d="M22 19H2"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="5" width="15" height="14" rx="2"/><path d="m18 10 4-2v8l-4-2"/></symbol>
+  </svg>
+
+  <aside class="concept-switcher" aria-label="Choose a homepage concept">
+    <div class="switcher-label"><img src="/applogo.png" onerror="this.onerror=null;this.src='./public/applogo.png'" alt="" /><div><strong>AIZZAK UI concepts</strong><span>Practical homepage directions</span></div></div>
+    <div class="switcher-tabs" role="tablist">
+      <button class="is-active" type="button" role="tab" aria-selected="true" data-target="concept-one">01 · Clean</button>
+      <button type="button" role="tab" aria-selected="false" data-target="concept-two">02 · Dashboard</button>
+      <button type="button" role="tab" aria-selected="false" data-target="concept-three">03 · Focused</button>
+    </div>
+  </aside>
+
+  <main>
+    <section class="concept concept-one is-active" id="concept-one">
+      <div class="app-shell">
+        <header class="app-header" data-app-header></header>
+        <div class="app-main">
+          <div class="page-heading"><div><h2>Start with the <span>right agent.</span></h2><p>Choose a specialized AI agent for your task, or describe what you need and let AIZZAK guide you.</p></div><span class="available-count"><i></i> 5 agents available</span></div>
+          <form class="task-bar" onsubmit="return false"><svg class="icon"><use href="#i-spark" /></svg><input aria-label="Describe your task" placeholder="Describe what you want to accomplish..." /><button type="submit"><span>Find an agent</span><svg class="icon"><use href="#i-arrow" /></svg></button></form>
+          <div class="section-head"><h3>Available agents</h3><span>Select a card to open the agent</span></div>
+          <div class="agent-grid" data-agent-grid data-copy="detailed"></div>
+        </div>
+        <footer class="app-footer" data-app-footer></footer>
+      </div>
+    </section>
+
+    <section class="concept concept-two" id="concept-two">
+      <div class="app-shell">
+        <header class="app-header" data-app-header></header>
+        <div class="app-main">
+          <section class="dashboard-summary"><div><h2>Good morning, Alex.</h2><p>Your AI workspace is ready. Choose an agent to begin.</p></div><div class="summary-stats"><div class="summary-stat"><strong>5</strong><span>Available agents</span></div><div class="summary-stat"><strong>12</strong><span>Tasks this week</span></div><div class="summary-stat"><strong>24</strong><span>Workspace files</span></div></div></section>
+          <form class="task-bar" onsubmit="return false"><svg class="icon"><use href="#i-spark" /></svg><input aria-label="Describe your task" placeholder="What would you like to work on?" /><button type="submit"><span>Continue</span><svg class="icon"><use href="#i-arrow" /></svg></button></form>
+          <div class="section-head"><h3>Agents</h3><span>Click any card to open</span></div>
+          <div class="agent-grid" data-agent-grid data-copy="compact"></div>
+        </div>
+        <footer class="app-footer" data-app-footer></footer>
+      </div>
+    </section>
+
+    <section class="concept concept-three" id="concept-three">
+      <div class="app-shell">
+        <header class="app-header" data-app-header></header>
+        <div class="app-main">
+          <div class="page-heading"><div><h2>Choose an agent</h2><p>Open a specialist below to start working. Each agent is designed for a specific type of task.</p></div><span class="available-count"><i></i> All systems operational</span></div>
+          <form class="task-bar" onsubmit="return false"><svg class="icon"><use href="#i-spark" /></svg><input aria-label="Describe your task" placeholder="Not sure which agent to use? Describe your task..." /><button type="submit"><span>Suggest</span><svg class="icon"><use href="#i-arrow" /></svg></button></form>
+          <div class="section-head"><h3>Your AI team</h3><span>5 specialized agents</span></div>
+          <div class="agent-grid" data-agent-grid data-copy="focused"></div>
+        </div>
+        <footer class="app-footer" data-app-footer></footer>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const agents = [
+      { name: 'Knowledge & RAG', icon: 'database', href: '/rag', color: '#1687ef', meta: 'Search · Citations', detailed: 'Search your workspace files and get reliable answers with source citations.', compact: 'Ask your files questions and receive answers backed by your workspace.', focused: 'Search documents, summarize sources, and answer questions using your files.', rag: true },
+      { name: 'File Editing', icon: 'file', href: '/dashboard', color: '#7657e8', meta: 'Files · Content', detailed: 'Create, update, and organize content across your documents and files.', compact: 'Create and edit files with guided AI assistance.', focused: 'Draft and revise content directly inside your workspace.' },
+      { name: 'Data Analysis', icon: 'chart', href: '/data-analysis', color: '#14a679', meta: 'Analysis · Reports', detailed: 'Explore datasets, identify patterns, and turn raw data into useful insights.', compact: 'Analyze datasets and extract actionable findings.', focused: 'Explore structured data and produce clear summaries.' },
+      { name: 'Image Generation', icon: 'image', href: '/image', color: '#df5794', meta: 'Images · Creative', detailed: 'Create polished visual assets from a clear text description.', compact: 'Generate images and visual concepts from prompts.', focused: 'Produce visual assets from text descriptions.' },
+      { name: 'Video Generation', icon: 'video', href: '/video', color: '#e19523', meta: 'Video · Creative', detailed: 'Turn concepts and scripts into generated video content.', compact: 'Create short video content from your ideas.', focused: 'Build generated clips from a prompt or concept.' }
+    ];
+
+    const headerMarkup = `
+      <div class="app-brand"><img class="app-logo" src="/applogo.png" onerror="this.onerror=null;this.src='./public/applogo.png'" alt="AIZZAK" /><div><h1>AIZZAK</h1><p>Your intelligent workspace</p></div></div>
+      <div class="header-actions"><button class="icon-button" aria-label="Settings"><svg class="icon"><use href="#i-settings"></use></svg></button><button class="icon-button" aria-label="Notifications"><svg class="icon"><use href="#i-bell"></use></svg></button><div class="avatar" aria-label="Alex Morgan">AM</div></div>`;
+    const footerMarkup = `<span>© 2026 AIZZAK. All rights reserved.</span><nav class="footer-links"><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/security">Security</a><a href="/contact">Contact</a></nav>`;
+
+    document.querySelectorAll('[data-app-header]').forEach((header) => { header.innerHTML = headerMarkup; });
+    document.querySelectorAll('[data-app-footer]').forEach((footer) => { footer.innerHTML = footerMarkup; });
+    document.querySelectorAll('[data-agent-grid]').forEach((grid) => {
+      const copy = grid.dataset.copy;
+      grid.innerHTML = agents.map((agent) => `
+        <a class="agent-card${agent.rag ? ' is-rag' : ''}" href="${agent.href}" style="--agent-color:${agent.color}" aria-label="Open ${agent.name} agent">
+          <div class="card-top"><span class="agent-icon"><svg class="icon"><use href="#i-${agent.icon}"></use></svg></span>${agent.rag ? '<span class="recommended"><svg class="icon" style="width:11px;height:11px"><use href="#i-spark"></use></svg><span>Start here</span></span>' : ''}</div>
+          <h4>${agent.name}</h4><p>${agent[copy]}</p>
+          <div class="card-footer"><span>${copy === 'compact' ? 'Ready' : copy === 'focused' ? 'Open agent' : agent.meta}</span><span class="open-agent"><svg class="icon"><use href="#i-arrow"></use></svg></span></div>
+        </a>`).join('');
+    });
+
+    const buttons = document.querySelectorAll('[data-target]');
+    const concepts = document.querySelectorAll('.concept');
+    buttons.forEach((button) => {
+      button.addEventListener('click', () => {
+        buttons.forEach((item) => { item.classList.remove('is-active'); item.setAttribute('aria-selected', 'false'); });
+        concepts.forEach((concept) => concept.classList.remove('is-active'));
+        button.classList.add('is-active');
+        button.setAttribute('aria-selected', 'true');
+        document.getElementById(button.dataset.target).classList.add('is-active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+  </script>
+</body>
+</html>
